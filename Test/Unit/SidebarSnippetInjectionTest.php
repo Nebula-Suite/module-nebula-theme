@@ -27,8 +27,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class SidebarSnippetInjectionTest extends TestCase
 {
-    /** code/Nebula/Theme/Test/Unit is five levels below the package root. */
-    private const PACKAGE_ROOT = __DIR__ . '/../../../../..';
+    /** src/module-nebula-theme/Test/Unit is four levels below the package root. */
+    private const PACKAGE_ROOT = __DIR__ . '/../../../..';
 
     /**
      * Templates allowed to build a snippet block by hand, and why.
@@ -76,7 +76,7 @@ final class SidebarSnippetInjectionTest extends TestCase
     public function testTheTabbedCategoryShellDelegatesToRenderSidebar(): void
     {
         $path = self::PACKAGE_ROOT
-            . '/code/Nebula/Theme/view/adminhtml/templates/eav/form-with-sidebar-tabbed.phtml';
+            . '/src/module-nebula-theme/view/adminhtml/templates/eav/form-with-sidebar-tabbed.phtml';
 
         self::assertFileExists($path);
         self::assertStringContainsString(
@@ -92,7 +92,7 @@ final class SidebarSnippetInjectionTest extends TestCase
     public function testEveryCategoryFormShellIsCovered(): void
     {
         $forms = glob(
-            self::PACKAGE_ROOT . '/code/Nebula/Theme/view/adminhtml/form/catalog_category_edit*.json'
+            self::PACKAGE_ROOT . '/src/module-nebula-theme/view/adminhtml/form/catalog_category_edit*.json'
         ) ?: [];
 
         self::assertNotEmpty($forms, 'No category form definitions found — the glob is wrong.');
@@ -110,7 +110,7 @@ final class SidebarSnippetInjectionTest extends TestCase
 
             $relative = str_replace(
                 'Nebula_Theme::',
-                'code/Nebula/Theme/view/adminhtml/templates/',
+                'src/module-nebula-theme/view/adminhtml/templates/',
                 $template
             );
 
@@ -127,10 +127,10 @@ final class SidebarSnippetInjectionTest extends TestCase
     private function shellTemplates(): array
     {
         $found = [];
-        $dir = self::PACKAGE_ROOT . '/code/Nebula/Theme/view/adminhtml/templates/eav';
+        $dir = self::PACKAGE_ROOT . '/src/module-nebula-theme/view/adminhtml/templates/eav';
 
         foreach ((glob($dir . '/*.phtml') ?: []) as $path) {
-            $found['code/Nebula/Theme/view/adminhtml/templates/eav/' . basename($path)]
+            $found['src/module-nebula-theme/view/adminhtml/templates/eav/' . basename($path)]
                 = (string) file_get_contents($path);
         }
 

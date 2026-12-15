@@ -55,10 +55,10 @@ class ShopInfoPackageNameTest extends TestCase
         );
     }
 
-    /** The repository root, four levels above this test's package directory. */
+    /** The repository root, two levels above this test's package directory (src/<package>). */
     private static function repositoryRoot(): string
     {
-        return dirname(__DIR__, 6);
+        return dirname(__DIR__, 5);
     }
 
     /**
@@ -109,7 +109,7 @@ class ShopInfoPackageNameTest extends TestCase
         // Found from the repository rather than from `InstalledVersions::getInstallPath()`: the
         // anchor is a module of THIS repository, so its manifest is on disk whether or not the
         // suite is running inside an install that has Nebula.
-        $manifest = self::repositoryRoot() . '/code/Nebula/Theme/composer.json';
+        $manifest = self::repositoryRoot() . '/src/module-nebula-theme/composer.json';
         $data = $this->manifest($manifest);
         $this->assertSame(
             $this->versionAnchor(),
@@ -151,10 +151,19 @@ class ShopInfoPackageNameTest extends TestCase
     public function testEveryPackageManifestDeclaresTheSameVersion(): void
     {
         $root = self::repositoryRoot();
+        // nebula-admin-skins and module-nebula-ui-bridge also live in src/, but they were
+        // standalone repositories until the consolidation, are not members of nebula/admin and
+        // have not joined its version line (see RELEASE.md, "Optional packages").
         $manifests = array_merge(
             [$root . '/composer.json'],
-            glob($root . '/code/*/*/composer.json') ?: [],
-            glob($root . '/design/*/*/*/composer.json') ?: []
+            array_filter(
+                glob($root . '/src/*/composer.json') ?: [],
+                static fn (string $path): bool => !in_array(
+                    basename(dirname($path)),
+                    ['nebula-admin-skins', 'module-nebula-ui-bridge'],
+                    true
+                )
+            )
         );
 
         // A wrong glob that matched nothing would make every assertion below vacuous.

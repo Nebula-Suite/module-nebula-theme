@@ -95,7 +95,7 @@ class ProductEditDefinitionsTest extends TestCase
      */
     private function definitions(): array
     {
-        $files = glob(dirname(__DIR__, 4) . '/Nebula/*/view/adminhtml/form/*.json');
+        $files = glob(dirname(__DIR__, 3) . '/*/view/adminhtml/form/*.json');
         self::assertNotEmpty($files, 'no form definitions found; the glob no longer matches the module layout');
 
         $definitions = [];

@@ -19,7 +19,7 @@ use Throwable;
  * not produce a larger *source* — it scales 75px up, and the result is visibly
  * soft, which is how the merchandiser first shipped. Anything a merchant is
  * meant to look at should pass an `$imageId` declared at the right size in
- * `design/adminhtml/Nebula/backend/etc/view.xml` and leave `$size` null so the
+ * `src/theme-adminhtml-nebula/etc/view.xml` and leave `$size` null so the
  * role's own dimensions apply.
  */
 class ProductThumbnailResolver implements ArgumentInterface
