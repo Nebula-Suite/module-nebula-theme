@@ -65,10 +65,10 @@ class CatalogProductTest extends TestCase
         $page = $this->vm->search('', 1, 50);
 
         $this->assertSame('product/15', $page['rows'][0]['value']);
-        $this->assertSame('Yoga Mat',   $page['rows'][0]['label']);
-        $this->assertSame('YM-001',     $page['rows'][0]['sku']);
-        $this->assertSame('enabled',    $page['rows'][0]['status']);
-        $this->assertSame('disabled',   $page['rows'][1]['status']);
+        $this->assertSame('Yoga Mat', $page['rows'][0]['label']);
+        $this->assertSame('YM-001', $page['rows'][0]['sku']);
+        $this->assertSame('enabled', $page['rows'][0]['status']);
+        $this->assertSame('disabled', $page['rows'][1]['status']);
     }
 
     public function testGetByIdPathStripsProductPrefix(): void

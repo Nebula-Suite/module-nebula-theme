@@ -40,14 +40,14 @@ class WidgetChooserRegistryTest extends TestCase
         ]);
 
         $this->assertSame('cms_block', $reg->aliasForHelperBlock('Magento\Cms\Block\Adminhtml\Block\Widget\Chooser'));
-        $this->assertSame('cms_page',  $reg->aliasForHelperBlock('Magento\Cms\Block\Adminhtml\Page\Widget\Chooser'));
+        $this->assertSame('cms_page', $reg->aliasForHelperBlock('Magento\Cms\Block\Adminhtml\Page\Widget\Chooser'));
     }
 
     public function testAliasForHelperBlockReturnsFallbackForUnknownHelper(): void
     {
         $reg = new WidgetChooserRegistry($this->tmapFactory, []);
         $this->assertSame('generic', $reg->aliasForHelperBlock('Some\Third\Party\Chooser'));
-        $this->assertSame('custom',  $reg->aliasForHelperBlock('Some\Third\Party\Chooser', 'custom'));
+        $this->assertSame('custom', $reg->aliasForHelperBlock('Some\Third\Party\Chooser', 'custom'));
     }
 
     public function testAllReturnsConfigByAliasWithModeDefault(): void
@@ -142,12 +142,12 @@ class WidgetChooserRegistryTest extends TestCase
             ],
         ]);
 
-        $this->assertSame('modal',  $reg->get('no_mode_specified')['mode']);
-        $this->assertSame('modal',  $reg->get('unknown_mode')['mode']);
+        $this->assertSame('modal', $reg->get('no_mode_specified')['mode']);
+        $this->assertSame('modal', $reg->get('unknown_mode')['mode']);
         $this->assertSame('inline', $reg->get('inline_chooser')['mode']);
 
         $this->assertSame(['no_mode_specified', 'unknown_mode'], array_keys($reg->modal()));
-        $this->assertSame(['inline_chooser'],                    array_keys($reg->inline()));
+        $this->assertSame(['inline_chooser'], array_keys($reg->inline()));
     }
 
     public function testResolveViewModelDelegatesToTMap(): void

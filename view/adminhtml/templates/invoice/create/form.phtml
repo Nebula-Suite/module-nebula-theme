@@ -14,7 +14,7 @@ $order = $invoice->getOrder();
 $backUrl = $block->getUrl('sales/order/view', ['order_id' => $order->getId()]);
 $forcedShipmentCreate = (int) $block->getForcedShipmentCreate();
 ?>
-<form id="edit_form" method="post" action="<?= $block->escapeUrl($block->getSaveUrl()) ?>" class="order-invoice-edit space-y-6">
+<form id="edit_form" method="post" action="<?= $escaper->escapeUrl($block->getSaveUrl()) ?>" class="order-invoice-edit space-y-6">
     <?= $block->getBlockHtml('formkey') ?>
 
     <div class="nebula-form-actions-bar sticky top-0 z-30 -mx-3 sm:-mx-6 mb-6 py-3 shadow-sm backdrop-blur-sm">
@@ -22,26 +22,26 @@ $forcedShipmentCreate = (int) $block->getForcedShipmentCreate();
             <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-3">
                     <h1 class="nebula-page-title truncate">
-                        <?= $block->escapeHtml(__('New Invoice')) ?>
+                        <?= $escaper->escapeHtml(__('New Invoice')) ?>
                     </h1>
                     <span class="nebula-chip nebula-chip--warning">
-                        <?= $block->escapeHtml(__('Draft')) ?>
+                        <?= $escaper->escapeHtml(__('Draft')) ?>
                     </span>
                 </div>
                 <p class="mt-1 text-sm text-gray-500">
-                    <?= $block->escapeHtml(__('Order #%1', $order->getRealOrderId())) ?>
+                    <?= $escaper->escapeHtml(__('Order #%1', $order->getRealOrderId())) ?>
                     <?php if ($order->getCustomerName()) : ?>
-                        &middot; <?= $block->escapeHtml($order->getCustomerName()) ?>
+                        &middot; <?= $escaper->escapeHtml($order->getCustomerName()) ?>
                     <?php endif; ?>
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="<?= $block->escapeUrl($backUrl) ?>"
+                <a href="<?= $escaper->escapeUrl($backUrl) ?>"
                    class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                     </svg>
-                    <?= $block->escapeHtml(__('Back')) ?>
+                    <?= $escaper->escapeHtml(__('Back')) ?>
                 </a>
             </div>
         </div>
@@ -52,17 +52,17 @@ $forcedShipmentCreate = (int) $block->getForcedShipmentCreate();
     <section class="nebula-doc-cards">
         <div class="nebula-panel">
             <div class="nebula-panel__head">
-                <span class="nebula-panel__title"><?= $block->escapeHtml(__('Payment Information')) ?></span>
+                <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Payment Information')) ?></span>
             </div>
             <div class="nebula-panel__body">
                 <dl class="nebula-info">
                     <div>
-                        <dt class="nebula-info__label"><?= $block->escapeHtml(__('Method')) ?></dt>
+                        <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Method')) ?></dt>
                         <dd class="nebula-info__value"><?= /* @noEscape */ $block->getChildHtml('order_payment') ?></dd>
                     </div>
                     <div>
-                        <dt class="nebula-info__label"><?= $block->escapeHtml(__('Currency')) ?></dt>
-                        <dd class="nebula-info__value"><?= $block->escapeHtml($order->getOrderCurrencyCode()) ?></dd>
+                        <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Currency')) ?></dt>
+                        <dd class="nebula-info__value"><?= $escaper->escapeHtml($order->getOrderCurrencyCode()) ?></dd>
                     </div>
                     <?php $additional = trim((string) $block->getChildHtml('order_payment_additional')); ?>
                     <?php if ($additional !== '') : ?>
@@ -77,16 +77,16 @@ $forcedShipmentCreate = (int) $block->getForcedShipmentCreate();
         <?php if (!$order->getIsVirtual()) : ?>
             <div class="nebula-panel">
                 <div class="nebula-panel__head">
-                    <span class="nebula-panel__title"><?= $block->escapeHtml(__('Shipping Information')) ?></span>
+                    <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Shipping Information')) ?></span>
                 </div>
                 <div class="nebula-panel__body">
                     <dl class="nebula-info">
                         <div>
-                            <dt class="nebula-info__label"><?= $block->escapeHtml(__('Method')) ?></dt>
-                            <dd class="nebula-info__value"><?= $block->escapeHtml($order->getShippingDescription()) ?></dd>
+                            <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Method')) ?></dt>
+                            <dd class="nebula-info__value"><?= $escaper->escapeHtml($order->getShippingDescription()) ?></dd>
                         </div>
                         <div>
-                            <dt class="nebula-info__label"><?= $block->escapeHtml(__('Total Shipping Charges')) ?></dt>
+                            <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Total Shipping Charges')) ?></dt>
                             <dd class="nebula-info__value"><?= /* @noEscape */ $block->displayPriceAttribute('shipping_amount', false, ' ') ?></dd>
                         </div>
                     </dl>
@@ -96,11 +96,11 @@ $forcedShipmentCreate = (int) $block->getForcedShipmentCreate();
                             <input type="checkbox" name="invoice[do_shipment]" id="invoice_do_shipment" value="1"
                                 <?= $forcedShipmentCreate ? ' checked="checked" disabled="disabled"' : '' ?>
                                 <?= $block->hasInvoiceShipmentTypeMismatch() ? ' disabled="disabled"' : '' ?>/>
-                            <?= $block->escapeHtml(__('Create Shipment')) ?>
+                            <?= $escaper->escapeHtml(__('Create Shipment')) ?>
                         </label>
                         <?php if ($block->hasInvoiceShipmentTypeMismatch()) : ?>
                             <p class="nebula-doc-note">
-                                <?= $block->escapeHtml(__('Invoice and shipment types do not match for some items on this order. You can create a shipment only after creating the invoice.')) ?>
+                                <?= $escaper->escapeHtml(__('Invoice and shipment types do not match for some items on this order. You can create a shipment only after creating the invoice.')) ?>
                             </p>
                         <?php endif; ?>
                     <?php endif; ?>

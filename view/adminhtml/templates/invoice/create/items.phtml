@@ -15,10 +15,10 @@ $itemsLabel = $block->getForcedShipmentCreate() ? __('Items to Invoice and Ship'
     <div class="nebula-doc-main">
         <div class="nebula-panel">
             <div class="nebula-panel__head">
-                <span class="nebula-panel__title"><?= $block->escapeHtml($itemsLabel) ?></span>
+                <span class="nebula-panel__title"><?= $escaper->escapeHtml($itemsLabel) ?></span>
                 <?php if (count($items)) : ?>
                     <span class="nebula-chip nebula-chip--muted">
-                        <?= $block->escapeHtml(__('%1 items', count($items))) ?>
+                        <?= $escaper->escapeHtml(__('%1 items', count($items))) ?>
                     </span>
                 <?php endif; ?>
                 <?php if ($block->canEditQty()) : ?>
@@ -31,14 +31,14 @@ $itemsLabel = $block->getForcedShipmentCreate() ? __('Items to Invoice and Ship'
                     <table class="nebula-doc-table order-invoice-tables">
                         <thead>
                             <tr>
-                                <th><?= $block->escapeHtml(__('Product')) ?></th>
-                                <th class="num"><?= $block->escapeHtml(__('Price')) ?></th>
-                                <th><?= $block->escapeHtml(__('Qty')) ?></th>
-                                <th><?= $block->escapeHtml(__('Qty to Invoice')) ?></th>
-                                <th class="num"><?= $block->escapeHtml(__('Subtotal')) ?></th>
-                                <th class="num"><?= $block->escapeHtml(__('Tax')) ?></th>
-                                <th class="num"><?= $block->escapeHtml(__('Discount')) ?></th>
-                                <th class="num"><?= $block->escapeHtml(__('Row Total')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Product')) ?></th>
+                                <th class="num"><?= $escaper->escapeHtml(__('Price')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Qty')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Qty to Invoice')) ?></th>
+                                <th class="num"><?= $escaper->escapeHtml(__('Subtotal')) ?></th>
+                                <th class="num"><?= $escaper->escapeHtml(__('Tax')) ?></th>
+                                <th class="num"><?= $escaper->escapeHtml(__('Discount')) ?></th>
+                                <th class="num"><?= $escaper->escapeHtml(__('Row Total')) ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -59,23 +59,23 @@ $itemsLabel = $block->getForcedShipmentCreate() ? __('Items to Invoice and Ship'
                 </div>
             <?php else : ?>
                 <div class="nebula-panel__body">
-                    <p class="nebula-info__empty"><?= $block->escapeHtml(__('No items to invoice.')) ?></p>
+                    <p class="nebula-info__empty"><?= $escaper->escapeHtml(__('No items to invoice.')) ?></p>
                 </div>
             <?php endif; ?>
         </div>
 
         <div class="nebula-panel">
             <div class="nebula-panel__head">
-                <span class="nebula-panel__title"><?= $block->escapeHtml(__('Invoice Comments')) ?></span>
+                <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Invoice Comments')) ?></span>
             </div>
             <div class="nebula-panel__body">
-                <p class="nebula-doc-note"><?= $block->escapeHtml(__('Add an internal note and choose whether to share it with the customer.')) ?></p>
+                <p class="nebula-doc-note"><?= $escaper->escapeHtml(__('Add an internal note and choose whether to share it with the customer.')) ?></p>
                 <div class="nebula-field nebula-field--full">
-                    <label for="invoice_comment_text"><?= $block->escapeHtml(__('Comment Text')) ?></label>
+                    <label for="invoice_comment_text"><?= $escaper->escapeHtml(__('Comment Text')) ?></label>
                     <textarea id="invoice_comment_text"
                               name="invoice[comment_text]"
                               class="nebula-control"
-                              rows="6"><?= $block->escapeHtml($invoice->getCommentText()) ?></textarea>
+                              rows="6"><?= $escaper->escapeHtml($invoice->getCommentText()) ?></textarea>
                 </div>
             </div>
         </div>
@@ -85,7 +85,7 @@ $itemsLabel = $block->getForcedShipmentCreate() ? __('Items to Invoice and Ship'
     <aside class="nebula-doc-rail">
         <div id="invoice_totals" class="nebula-order-summary">
             <div class="nebula-order-summary__head">
-                <span class="nebula-order-summary__title"><?= $block->escapeHtml(__('Invoice Totals')) ?></span>
+                <span class="nebula-order-summary__title"><?= $escaper->escapeHtml(__('Invoice Totals')) ?></span>
             </div>
             <div class="nebula-order-summary__body">
                 <div class="nebula-legacy-embed"><?= /* @noEscape */ $block->getChildHtml('invoice_totals') ?></div>
@@ -94,28 +94,28 @@ $itemsLabel = $block->getForcedShipmentCreate() ? __('Items to Invoice and Ship'
                     <?php if ($block->isCaptureAllowed()) : ?>
                         <?php if ($block->canCapture()) : ?>
                             <div class="nebula-field nebula-field--full">
-                                <label for="invoice_do_capture"><?= $block->escapeHtml(__('Amount')) ?></label>
+                                <label for="invoice_do_capture"><?= $escaper->escapeHtml(__('Amount')) ?></label>
                                 <select id="invoice_do_capture" name="invoice[capture_case]" class="nebula-control">
-                                    <option value="online"><?= $block->escapeHtml(__('Capture Online')) ?></option>
-                                    <option value="offline"><?= $block->escapeHtml(__('Capture Offline')) ?></option>
-                                    <option value="not_capture"><?= $block->escapeHtml(__('Not Capture')) ?></option>
+                                    <option value="online"><?= $escaper->escapeHtml(__('Capture Online')) ?></option>
+                                    <option value="offline"><?= $escaper->escapeHtml(__('Capture Offline')) ?></option>
+                                    <option value="not_capture"><?= $escaper->escapeHtml(__('Not Capture')) ?></option>
                                 </select>
                             </div>
                         <?php elseif ($block->isGatewayUsed()) : ?>
                             <input type="hidden" name="invoice[capture_case]" value="offline"/>
-                            <p class="nebula-doc-note"><?= $block->escapeHtml(__('The invoice will be created offline without the payment gateway.')) ?></p>
+                            <p class="nebula-doc-note"><?= $escaper->escapeHtml(__('The invoice will be created offline without the payment gateway.')) ?></p>
                         <?php endif; ?>
                     <?php endif; ?>
 
                     <label class="nebula-order-summary__check">
                         <input id="notify_customer" name="invoice[comment_customer_notify]" value="1" type="checkbox"/>
-                        <?= $block->escapeHtml(__('Append Comments')) ?>
+                        <?= $escaper->escapeHtml(__('Append Comments')) ?>
                     </label>
 
                     <?php if ($block->canSendInvoiceEmail()) : ?>
                         <label class="nebula-order-summary__check">
                             <input id="send_email" name="invoice[send_email]" value="1" type="checkbox"/>
-                            <?= $block->escapeHtml(__('Email Copy of Invoice')) ?>
+                            <?= $escaper->escapeHtml(__('Email Copy of Invoice')) ?>
                         </label>
                     <?php endif; ?>
 

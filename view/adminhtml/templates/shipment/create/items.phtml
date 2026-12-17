@@ -16,10 +16,10 @@ $invalidQtyMessage = (string) __('Invalid value(s) for Qty to Ship');
     <div class="nebula-doc-main">
         <div class="nebula-panel">
             <div class="nebula-panel__head">
-                <span class="nebula-panel__title"><?= $block->escapeHtml(__('Items to Ship')) ?></span>
+                <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Items to Ship')) ?></span>
                 <?php if (count($items)) : ?>
                     <span class="nebula-chip nebula-chip--muted">
-                        <?= $block->escapeHtml(__('%1 items', count($items))) ?>
+                        <?= $escaper->escapeHtml(__('%1 items', count($items))) ?>
                     </span>
                 <?php endif; ?>
             </div>
@@ -29,9 +29,9 @@ $invalidQtyMessage = (string) __('Invalid value(s) for Qty to Ship');
                     <table class="nebula-doc-table">
                         <thead>
                             <tr>
-                                <th><?= $block->escapeHtml(__('Product')) ?></th>
-                                <th><?= $block->escapeHtml(__('Qty')) ?></th>
-                                <th><?= $block->escapeHtml(__('Qty to Ship')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Product')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Qty')) ?></th>
+                                <th><?= $escaper->escapeHtml(__('Qty to Ship')) ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -52,23 +52,23 @@ $invalidQtyMessage = (string) __('Invalid value(s) for Qty to Ship');
                 </div>
             <?php else : ?>
                 <div class="nebula-panel__body">
-                    <p class="nebula-info__empty"><?= $block->escapeHtml(__('No items to ship.')) ?></p>
+                    <p class="nebula-info__empty"><?= $escaper->escapeHtml(__('No items to ship.')) ?></p>
                 </div>
             <?php endif; ?>
         </div>
 
         <div class="nebula-panel">
             <div class="nebula-panel__head">
-                <span class="nebula-panel__title"><?= $block->escapeHtml(__('Shipment Comments')) ?></span>
+                <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Shipment Comments')) ?></span>
             </div>
             <div class="nebula-panel__body">
-                <p class="nebula-doc-note"><?= $block->escapeHtml(__('Add an internal note and choose whether to share it with the customer.')) ?></p>
+                <p class="nebula-doc-note"><?= $escaper->escapeHtml(__('Add an internal note and choose whether to share it with the customer.')) ?></p>
                 <div class="nebula-field nebula-field--full">
-                    <label for="shipment_comment_text"><?= $block->escapeHtml(__('Comment Text')) ?></label>
+                    <label for="shipment_comment_text"><?= $escaper->escapeHtml(__('Comment Text')) ?></label>
                     <textarea id="shipment_comment_text"
                               class="nebula-control"
                               name="shipment[comment_text]"
-                              rows="6"><?= $block->escapeHtml($shipment->getCommentText()) ?></textarea>
+                              rows="6"><?= $escaper->escapeHtml($shipment->getCommentText()) ?></textarea>
                 </div>
             </div>
         </div>
@@ -78,7 +78,7 @@ $invalidQtyMessage = (string) __('Invalid value(s) for Qty to Ship');
     <aside class="nebula-doc-rail">
         <div class="nebula-order-summary">
             <div class="nebula-order-summary__head">
-                <span class="nebula-order-summary__title"><?= $block->escapeHtml(__('Shipment Options')) ?></span>
+                <span class="nebula-order-summary__title"><?= $escaper->escapeHtml(__('Shipment Options')) ?></span>
             </div>
             <div class="nebula-order-summary__body">
                 <div class="nebula-order-summary__foot">
@@ -92,7 +92,7 @@ $invalidQtyMessage = (string) __('Invalid value(s) for Qty to Ship');
                                    name="shipment[create_shipping_label]"
                                    value="1"
                                    type="checkbox"/>
-                            <?= $block->escapeHtml(__('Create Shipping Label')) ?>
+                            <?= $escaper->escapeHtml(__('Create Shipping Label')) ?>
                         </label>
                     <?php endif; ?>
 
@@ -101,7 +101,7 @@ $invalidQtyMessage = (string) __('Invalid value(s) for Qty to Ship');
                                name="shipment[comment_customer_notify]"
                                value="1"
                                type="checkbox"/>
-                        <?= $block->escapeHtml(__('Append Comments')) ?>
+                        <?= $escaper->escapeHtml(__('Append Comments')) ?>
                     </label>
 
                     <?php if ($block->canSendShipmentEmail()) : ?>
@@ -110,7 +110,7 @@ $invalidQtyMessage = (string) __('Invalid value(s) for Qty to Ship');
                                    name="shipment[send_email]"
                                    value="1"
                                    type="checkbox"/>
-                            <?= $block->escapeHtml(__('Email Copy of Shipment')) ?>
+                            <?= $escaper->escapeHtml(__('Email Copy of Shipment')) ?>
                         </label>
                     <?php endif; ?>
 
@@ -136,7 +136,7 @@ $invalidQtyMessage = (string) __('Invalid value(s) for Qty to Ship');
                     <button type="submit"
                             form="edit_form"
                             class="submit-button nebula-btn nebula-btn--primary nebula-doc-btn--block">
-                        <span><?= $block->escapeHtml(__('Submit Shipment')) ?></span>
+                        <span><?= $escaper->escapeHtml(__('Submit Shipment')) ?></span>
                     </button>
 
                     <div class="nebula-legacy-embed">

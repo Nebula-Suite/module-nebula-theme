@@ -66,10 +66,10 @@ $field = static function (array $data) use ($block, $nameless): string {
     // still needs "+ New" to reach the dialog, and hiding the whole bar left
     // no way in at all.?>
 <div class="nebula-address-quick">
-    <span x-show="hasBook" x-cloak><?= $block->escapeHtml(__('Address book')) ?></span>
+    <span x-show="hasBook" x-cloak><?= $escaper->escapeHtml(__('Address book')) ?></span>
     <select class="nebula-control" x-model="addressId" @change="applyBook()" x-show="hasBook" x-cloak
-            aria-label="<?= $block->escapeHtmlAttr(__('Address book')) ?>">
-        <option value=""><?= $block->escapeHtml(__('Add New Address')) ?></option>
+            aria-label="<?= $escaper->escapeHtmlAttr(__('Address book')) ?>">
+        <option value=""><?= $escaper->escapeHtml(__('Add New Address')) ?></option>
         <template x-for="opt in bookOptions" :key="opt.value">
             <option :value="opt.value" x-text="opt.label"></option>
         </template>
@@ -80,8 +80,8 @@ $field = static function (array $data) use ($block, $nameless): string {
     // than an action. .nebula-btn--ghost matches the rest of the page's buttons.
     ?>
     <button type="button" class="nebula-btn nebula-btn--ghost nebula-address-quick__new"
-            @click="$dispatch('nebula-add-address', { scope: '<?= $block->escapeJs($scope) ?>' })">
-        <?= $block->escapeHtml(__('+ New Address')) ?>
+            @click="$dispatch('nebula-add-address', { scope: '<?= $escaper->escapeJs($scope) ?>' })">
+        <?= $escaper->escapeHtml(__('+ New Address')) ?>
     </button>
 </div>
 <?php endif; ?>
@@ -121,25 +121,25 @@ $field = static function (array $data) use ($block, $nameless): string {
     // are emitted only when present, matching field.phtml's nameless handling.
     $nameAttr = static function (string $field) use ($block, $name): string {
         $n = $name($field);
-        return $n !== '' ? ' name="' . $block->escapeHtmlAttr($n) . '"' : '';
+        return $n !== '' ? ' name="' . $escaper->escapeHtmlAttr($n) . '"' : '';
     };
 ?>
     <div class="nebula-field">
         <label :for="hasRegions
-                     ? 'nebula-<?= $block->escapeHtmlAttr($scope) ?>-region-id'
-                     : 'nebula-<?= $block->escapeHtmlAttr($scope) ?>-region'"><?= $block->escapeHtml(__('State/Province')) ?></label>
-        <select id="nebula-<?= $block->escapeHtmlAttr($scope) ?>-region-id"
+                     ? 'nebula-<?= $escaper->escapeHtmlAttr($scope) ?>-region-id'
+                     : 'nebula-<?= $escaper->escapeHtmlAttr($scope) ?>-region'"><?= $escaper->escapeHtml(__('State/Province')) ?></label>
+        <select id="nebula-<?= $escaper->escapeHtmlAttr($scope) ?>-region-id"
                 class="nebula-control"<?= /* @noEscape */ $nameAttr('region_id') ?>
                 x-model="regionId" x-show="hasRegions" :disabled="!hasRegions" x-cloak>
-            <option value=""><?= $block->escapeHtml(__('Please select a region, state or province.')) ?></option>
+            <option value=""><?= $escaper->escapeHtml(__('Please select a region, state or province.')) ?></option>
             <template x-for="opt in currentRegions" :key="opt.value">
                 <option :value="opt.value" x-text="opt.label"></option>
             </template>
         </select>
-        <input type="text" id="nebula-<?= $block->escapeHtmlAttr($scope) ?>-region"
+        <input type="text" id="nebula-<?= $escaper->escapeHtmlAttr($scope) ?>-region"
                class="nebula-control"<?= /* @noEscape */ $nameAttr('region') ?>
                x-model="region" x-show="!hasRegions" :disabled="hasRegions" x-cloak
-               placeholder="<?= $block->escapeHtmlAttr(__('State/Province')) ?>"/>
+               placeholder="<?= $escaper->escapeHtmlAttr(__('State/Province')) ?>"/>
     </div>
 
     <?= /* @noEscape */ $field([

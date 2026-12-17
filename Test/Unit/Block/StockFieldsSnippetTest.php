@@ -37,8 +37,10 @@ class StockFieldsSnippetTest extends TestCase
     {
         $html = $this->render(self::TWO_SOURCES);
 
-        self::assertSame([], array_filter(array_keys($this->fields(self::TWO_SOURCES)),
-            static fn (string $n) => str_starts_with($n, 'sources[') || $n === 'nebula_sections[]'));
+        self::assertSame([], array_filter(
+            array_keys($this->fields(self::TWO_SOURCES)),
+            static fn (string $n) => str_starts_with($n, 'sources[') || $n === 'nebula_sections[]'
+        ));
         self::assertSame([], $this->boundNames($html));
         self::assertSame(0, preg_match('/type="hidden"/', $html));
 

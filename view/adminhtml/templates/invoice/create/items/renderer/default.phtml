@@ -32,7 +32,7 @@ $qtyRows = [
         <div class="nebula-doc-qty">
             <?php foreach ($qtyRows as $qtyRow) : ?>
                 <span class="nebula-doc-qty__row">
-                    <span><?= $block->escapeHtml($qtyRow['label']) ?></span>
+                    <span><?= $escaper->escapeHtml($qtyRow['label']) ?></span>
                     <span class="nebula-doc-qty__num"><?= /* @noEscape */ $qtyRow['value'] * 1 ?></span>
                 </span>
             <?php endforeach; ?>

@@ -136,11 +136,11 @@ class WidgetInstanceDataTest extends TestCase
         $rows = $this->viewModel->getInitialState()['page_groups'];
 
         $this->assertCount(1, $rows);
-        $this->assertSame('all_pages',                            $rows[0]['page_group']);
-        $this->assertSame('sidebar.main',                         $rows[0]['block']);
-        $this->assertSame('widget/static_block/default.phtml',    $rows[0]['template']);
-        $this->assertSame('all',                                  $rows[0]['for']);
-        $this->assertSame('default',                              $rows[0]['layout_handle']);
+        $this->assertSame('all_pages', $rows[0]['page_group']);
+        $this->assertSame('sidebar.main', $rows[0]['block']);
+        $this->assertSame('widget/static_block/default.phtml', $rows[0]['template']);
+        $this->assertSame('all', $rows[0]['for']);
+        $this->assertSame('default', $rows[0]['layout_handle']);
     }
 
     /**

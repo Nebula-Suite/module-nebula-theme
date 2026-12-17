@@ -238,5 +238,4 @@ class SetTest extends TestCase
         self::assertStringNotContainsString(self::PASSWORD, $flat);
         self::assertStringNotContainsString(self::ADMIN_PASSWORD, $flat);
     }
-
 }

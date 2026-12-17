@@ -138,8 +138,7 @@ class AttributeFormProviderTest extends TestCase
         ?string $default = null,
         ?string $additionalData = null,
         bool $swatchesEnabled = true
-    ): AttributeFormProvider
-    {
+    ): AttributeFormProvider {
         $core = (new \ReflectionClass(EavAttribute::class))->newInstanceWithoutConstructor();
 
         $attribute = $this->createMock(Attribute::class);

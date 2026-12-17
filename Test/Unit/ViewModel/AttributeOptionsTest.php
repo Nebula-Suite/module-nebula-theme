@@ -88,8 +88,7 @@ class AttributeOptionsTest extends TestCase
         bool $text = false,
         array $swatches = [],
         bool $swatchesEnabled = true
-    ): AttributeOptions
-    {
+    ): AttributeOptions {
         $source = $this->createMock(AbstractSource::class);
         // Labelled for store 1, as the source did on the one-view shop.
         $source->method('getAllOptions')->willReturn([['value' => '217', 'label' => 'Klein'], ['value' => '218', 'label' => 'Large']]);

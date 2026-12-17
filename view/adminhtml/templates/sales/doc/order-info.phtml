@@ -41,30 +41,30 @@ $shippingEditLink = $order->getIsVirtual()
 <section class="nebula-doc-cards">
     <div class="nebula-panel">
         <div class="nebula-panel__head">
-            <span class="nebula-panel__title"><?= $block->escapeHtml(__('Order')) ?></span>
+            <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Order')) ?></span>
             <?php // Informational, so deliberately neutral: a green chip next to
                   // "Pending" would read as approval of the status.?>
             <span class="nebula-chip nebula-chip--muted">
-                <?= $block->escapeHtml($order->getStatusLabel()) ?>
+                <?= $escaper->escapeHtml($order->getStatusLabel()) ?>
             </span>
         </div>
         <div class="nebula-panel__body">
             <dl class="nebula-info">
                 <div>
-                    <dt class="nebula-info__label"><?= $block->escapeHtml(__('Order Number')) ?></dt>
+                    <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Order Number')) ?></dt>
                     <dd class="nebula-info__value">
-                        <a href="<?= $block->escapeUrl($block->getViewUrl($order->getId())) ?>">
-                            <?= $block->escapeHtml($order->getRealOrderId()) ?>
+                        <a href="<?= $escaper->escapeUrl($block->getViewUrl($order->getId())) ?>">
+                            <?= $escaper->escapeHtml($order->getRealOrderId()) ?>
                         </a>
                     </dd>
                 </div>
                 <div>
-                    <dt class="nebula-info__label"><?= $block->escapeHtml(__('Order Date')) ?></dt>
+                    <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Order Date')) ?></dt>
                     <dd class="nebula-info__value">
-                        <?= $block->escapeHtml($orderAdminDate) ?>
+                        <?= $escaper->escapeHtml($orderAdminDate) ?>
                         <?php if ($orderAdminDate !== $orderStoreDate) : ?>
                             <span class="nebula-info__sub">
-                                <?= $block->escapeHtml(__(
+                                <?= $escaper->escapeHtml(__(
                                     'Store time (%1): %2',
                                     $block->getTimezoneForStore($order->getStore()),
                                     $orderStoreDate
@@ -74,15 +74,15 @@ $shippingEditLink = $order->getIsVirtual()
                     </dd>
                 </div>
                 <div>
-                    <dt class="nebula-info__label"><?= $block->escapeHtml(__('Confirmation Email')) ?></dt>
+                    <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Confirmation Email')) ?></dt>
                     <dd class="nebula-info__value">
-                        <?= $block->escapeHtml($emailSent ? __('Sent') : __('Not sent')) ?>
+                        <?= $escaper->escapeHtml($emailSent ? __('Sent') : __('Not sent')) ?>
                     </dd>
                 </div>
                 <?php if (!$block->isSingleStoreMode()) : ?>
                     <div>
-                        <dt class="nebula-info__label"><?= $block->escapeHtml(__('Purchased From')) ?></dt>
-                        <dd class="nebula-info__value"><?= $block->escapeHtml($block->getOrderStoreName(), ['br']) ?></dd>
+                        <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Purchased From')) ?></dt>
+                        <dd class="nebula-info__value"><?= $escaper->escapeHtml($block->getOrderStoreName(), ['br']) ?></dd>
                     </div>
                 <?php endif; ?>
             </dl>
@@ -91,38 +91,38 @@ $shippingEditLink = $order->getIsVirtual()
 
     <div class="nebula-panel">
         <div class="nebula-panel__head">
-            <span class="nebula-panel__title"><?= $block->escapeHtml(__('Account')) ?></span>
+            <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Account')) ?></span>
             <?php if ($customerUrl) : ?>
                 <a class="nebula-panel__action"
-                   href="<?= $block->escapeUrl($customerUrl) ?>"
+                   href="<?= $escaper->escapeUrl($customerUrl) ?>"
                    target="_blank"
-                   rel="noopener noreferrer"><?= $block->escapeHtml(__('Edit Customer')) ?></a>
+                   rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Edit Customer')) ?></a>
             <?php endif; ?>
         </div>
         <div class="nebula-panel__body">
             <dl class="nebula-info">
                 <div>
-                    <dt class="nebula-info__label"><?= $block->escapeHtml(__('Customer Name')) ?></dt>
-                    <dd class="nebula-info__value"><?= $block->escapeHtml($order->getCustomerName()) ?></dd>
+                    <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Customer Name')) ?></dt>
+                    <dd class="nebula-info__value"><?= $escaper->escapeHtml($order->getCustomerName()) ?></dd>
                 </div>
                 <div>
-                    <dt class="nebula-info__label"><?= $block->escapeHtml(__('Email')) ?></dt>
+                    <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Email')) ?></dt>
                     <dd class="nebula-info__value">
-                        <a href="mailto:<?= $block->escapeHtmlAttr($order->getCustomerEmail()) ?>">
-                            <?= $block->escapeHtml($order->getCustomerEmail()) ?>
+                        <a href="mailto:<?= $escaper->escapeHtmlAttr($order->getCustomerEmail()) ?>">
+                            <?= $escaper->escapeHtml($order->getCustomerEmail()) ?>
                         </a>
                     </dd>
                 </div>
                 <?php if ($groupName) : ?>
                     <div>
-                        <dt class="nebula-info__label"><?= $block->escapeHtml(__('Customer Group')) ?></dt>
-                        <dd class="nebula-info__value"><?= $block->escapeHtml($groupName) ?></dd>
+                        <dt class="nebula-info__label"><?= $escaper->escapeHtml(__('Customer Group')) ?></dt>
+                        <dd class="nebula-info__value"><?= $escaper->escapeHtml($groupName) ?></dd>
                     </div>
                 <?php endif; ?>
                 <?php foreach ($block->getCustomerAccountData() as $data) : ?>
                     <div>
-                        <dt class="nebula-info__label"><?= $block->escapeHtml($data['label']) ?></dt>
-                        <dd class="nebula-info__value"><?= $block->escapeHtml($data['value'], ['br']) ?></dd>
+                        <dt class="nebula-info__label"><?= $escaper->escapeHtml($data['label']) ?></dt>
+                        <dd class="nebula-info__value"><?= $escaper->escapeHtml($data['value'], ['br']) ?></dd>
                     </div>
                 <?php endforeach; ?>
                 <?= $block->getChildHtml('extra_customer_info') ?>
@@ -132,14 +132,14 @@ $shippingEditLink = $order->getIsVirtual()
 
     <div class="nebula-panel">
         <div class="nebula-panel__head">
-            <span class="nebula-panel__title"><?= $block->escapeHtml(__('Billing Address')) ?></span>
+            <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Billing Address')) ?></span>
             <?php if ($billingEditLink !== '') : ?>
                 <span class="nebula-panel__action"><?= /* @noEscape */ $billingEditLink ?></span>
             <?php endif; ?>
         </div>
         <div class="nebula-panel__body">
             <address class="nebula-info__address">
-                <?= $block->escapeHtml(
+                <?= $escaper->escapeHtml(
                     $block->getFormattedAddress($order->getBillingAddress()),
                     $allowedAddressHtmlTags
                 ) ?>
@@ -149,17 +149,17 @@ $shippingEditLink = $order->getIsVirtual()
 
     <div class="nebula-panel">
         <div class="nebula-panel__head">
-            <span class="nebula-panel__title"><?= $block->escapeHtml(__('Shipping Address')) ?></span>
+            <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Shipping Address')) ?></span>
             <?php if ($shippingEditLink !== '') : ?>
                 <span class="nebula-panel__action"><?= /* @noEscape */ $shippingEditLink ?></span>
             <?php endif; ?>
         </div>
         <div class="nebula-panel__body">
             <?php if ($order->getIsVirtual()) : ?>
-                <p class="nebula-info__empty"><?= $block->escapeHtml(__('Virtual order. No shipping address.')) ?></p>
+                <p class="nebula-info__empty"><?= $escaper->escapeHtml(__('Virtual order. No shipping address.')) ?></p>
             <?php else : ?>
                 <address class="nebula-info__address">
-                    <?= $block->escapeHtml(
+                    <?= $escaper->escapeHtml(
                         $block->getFormattedAddress($order->getShippingAddress()),
                         $allowedAddressHtmlTags
                     ) ?>

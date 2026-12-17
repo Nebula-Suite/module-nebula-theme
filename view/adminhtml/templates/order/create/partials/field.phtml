@@ -64,30 +64,30 @@ $fieldClass = 'nebula-field' . ($full ? ' nebula-field--full' : '');
 // form submit with no visible message: Submit Order would do nothing at all.
 // The dialog gates its own Save on the canSave getter instead.
 $reqAttr = $required && !$noValidate ? ' required' : '';
-$phAttr = $placeholder !== '' ? ' placeholder="' . $block->escapeHtmlAttr($placeholder) . '"' : '';
+$phAttr = $placeholder !== '' ? ' placeholder="' . $escaper->escapeHtmlAttr($placeholder) . '"' : '';
 // Name is optional: a nameless control (e.g. the add-address dialog fields)
 // carries x-model only and never posts, so nothing collides with the panels.
-$nameAttr = $name !== '' ? ' name="' . $block->escapeHtmlAttr($name) . '"' : '';
+$nameAttr = $name !== '' ? ' name="' . $escaper->escapeHtmlAttr($name) . '"' : '';
 // Built here rather than as an inline `if` in the label so no whitespace can
 // creep in between the label text and the asterisk.
 $reqMark = $required ? '<span class="nebula-req">*</span>' : '';
 ?>
-<div class="<?= $block->escapeHtmlAttr($fieldClass) ?>">
-    <label for="<?= $block->escapeHtmlAttr($id) ?>">
-        <?= $block->escapeHtml($label) ?><?= /* @noEscape */ $reqMark ?>
+<div class="<?= $escaper->escapeHtmlAttr($fieldClass) ?>">
+    <label for="<?= $escaper->escapeHtmlAttr($id) ?>">
+        <?= $escaper->escapeHtml($label) ?><?= /* @noEscape */ $reqMark ?>
     </label>
     <?php if ($type === 'select') : ?>
-        <select id="<?= $block->escapeHtmlAttr($id) ?>" class="<?= $block->escapeHtmlAttr($controlClass) ?>"<?= /* @noEscape */ $nameAttr . $reqAttr ?> <?= /* @noEscape */ $attrs ?>>
+        <select id="<?= $escaper->escapeHtmlAttr($id) ?>" class="<?= $escaper->escapeHtmlAttr($controlClass) ?>"<?= /* @noEscape */ $nameAttr . $reqAttr ?> <?= /* @noEscape */ $attrs ?>>
             <?php foreach ($options as $opt) : ?>
                 <?php $ov = (string) ($opt['value'] ?? ''); ?>
-                <option value="<?= $block->escapeHtmlAttr($ov) ?>"<?= $ov === $value ? ' selected' : '' ?>>
-                    <?= $block->escapeHtml((string) ($opt['label'] ?? '')) ?>
+                <option value="<?= $escaper->escapeHtmlAttr($ov) ?>"<?= $ov === $value ? ' selected' : '' ?>>
+                    <?= $escaper->escapeHtml((string) ($opt['label'] ?? '')) ?>
                 </option>
             <?php endforeach; ?>
         </select>
     <?php elseif ($type === 'textarea') : ?>
-        <textarea id="<?= $block->escapeHtmlAttr($id) ?>" class="<?= $block->escapeHtmlAttr($controlClass) ?>"<?= /* @noEscape */ $nameAttr . $reqAttr . $phAttr ?> <?= /* @noEscape */ $attrs ?>><?= $block->escapeHtml($value) ?></textarea>
+        <textarea id="<?= $escaper->escapeHtmlAttr($id) ?>" class="<?= $escaper->escapeHtmlAttr($controlClass) ?>"<?= /* @noEscape */ $nameAttr . $reqAttr . $phAttr ?> <?= /* @noEscape */ $attrs ?>><?= $escaper->escapeHtml($value) ?></textarea>
     <?php else : ?>
-        <input type="<?= $block->escapeHtmlAttr($type) ?>" id="<?= $block->escapeHtmlAttr($id) ?>" class="<?= $block->escapeHtmlAttr($controlClass) ?>"<?= /* @noEscape */ $nameAttr ?> value="<?= $block->escapeHtmlAttr($value) ?>"<?= /* @noEscape */ $reqAttr . $phAttr ?> <?= /* @noEscape */ $attrs ?>/>
+        <input type="<?= $escaper->escapeHtmlAttr($type) ?>" id="<?= $escaper->escapeHtmlAttr($id) ?>" class="<?= $escaper->escapeHtmlAttr($controlClass) ?>"<?= /* @noEscape */ $nameAttr ?> value="<?= $escaper->escapeHtmlAttr($value) ?>"<?= /* @noEscape */ $reqAttr . $phAttr ?> <?= /* @noEscape */ $attrs ?>/>
     <?php endif; ?>
 </div>
