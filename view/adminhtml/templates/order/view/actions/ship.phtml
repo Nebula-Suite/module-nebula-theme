@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Nebula\Theme\Block\OrderView $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Sales\Api\Data\OrderInterface $order */
+$order = $block->getOrder();
+?>
+<?php if ($order->canShip()) : ?>
+    <a href="<?= $escaper->escapeUrl($block->getShipUrl()) ?>"
+       class="nebula-btn nebula-btn--primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+        </svg>
+        <?= $escaper->escapeHtml(__('Ship')) ?>
+    </a>
+<?php endif; ?>

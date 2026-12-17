@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Nebula\Theme\Block\OrderView $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->canReviewPayment()) : ?>
+    <button type="button"
+            class="nebula-btn nebula-btn--ghost"
+            @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Accept this payment?')) ?>', message: '<?= $escaper->escapeJs((string) __('The order leaves review and proceeds as paid.')) ?>', confirmText: '<?= $escaper->escapeJs((string) __('Accept')) ?>' })) { window.location.assign('<?= $escaper->escapeJs($block->getReviewPaymentUrl('accept')) ?>'); } })()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+        <?= $escaper->escapeHtml(__('Accept Payment')) ?>
+    </button>
+<?php endif; ?>

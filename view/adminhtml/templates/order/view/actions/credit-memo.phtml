@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Nebula\Theme\Block\OrderView $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Sales\Api\Data\OrderInterface $order */
+$order = $block->getOrder();
+?>
+<?php if ($order->canCreditmemo()) : ?>
+    <a href="<?= $escaper->escapeUrl($block->getCreditMemoUrl()) ?>"
+       class="nebula-btn nebula-btn--ghost">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+        </svg>
+        <?= $escaper->escapeHtml(__('Credit Memo')) ?>
+    </a>
+<?php endif; ?>

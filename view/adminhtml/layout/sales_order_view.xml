@@ -14,7 +14,46 @@
         <referenceContainer name="content" htmlTag="div">
             <block class="Nebula\Theme\Block\OrderView"
                    name="nebula.order_view"
-                   after="-"/>
+                   after="-">
+                <container name="nebula.order_view.actions" as="actions">
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.send_email"
+                           template="Nebula_Theme::order/view/actions/send-email.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.reorder"
+                           template="Nebula_Theme::order/view/actions/reorder.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.invoice"
+                           template="Nebula_Theme::order/view/actions/invoice.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.ship"
+                           template="Nebula_Theme::order/view/actions/ship.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.credit_memo"
+                           template="Nebula_Theme::order/view/actions/credit-memo.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.cancel"
+                           template="Nebula_Theme::order/view/actions/cancel.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.hold"
+                           template="Nebula_Theme::order/view/actions/hold.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.void"
+                           template="Nebula_Theme::order/view/actions/void.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.accept_payment"
+                           template="Nebula_Theme::order/view/actions/accept-payment.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.deny_payment"
+                           template="Nebula_Theme::order/view/actions/deny-payment.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.payment_update"
+                           template="Nebula_Theme::order/view/actions/payment-update.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.unhold"
+                           template="Nebula_Theme::order/view/actions/unhold.phtml"/>
+                </container>
+            </block>
         </referenceContainer>
 
         <!-- Core's items block keeps its per-type renderers (bundle, and any a third-party type

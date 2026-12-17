@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Nebula\Theme\Block\OrderView $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Sales\Api\Data\OrderInterface $order */
+$order = $block->getOrder();
+?>
+<?php if ($order->canCancel()) : ?>
+    <button type="button"
+            class="nebula-btn nebula-btn--danger"
+            @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Cancel this order?')) ?>', message: '<?= $escaper->escapeJs((string) __('The order will be marked as cancelled.')) ?>', danger: true, confirmText: '<?= $escaper->escapeJs((string) __('Cancel order')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Keep order')) ?>' })) { window.Nebula.postAction('<?= $escaper->escapeJs($block->getCancelUrl()) ?>'); } })()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+        <?= $escaper->escapeHtml(__('Cancel')) ?>
+    </button>
+<?php endif; ?>

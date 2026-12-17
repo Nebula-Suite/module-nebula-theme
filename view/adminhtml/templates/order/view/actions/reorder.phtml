@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Nebula\Theme\Block\OrderView $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->canReorder()) : ?>
+    <a href="<?= $escaper->escapeUrl($block->getReorderUrl()) ?>"
+       class="nebula-btn nebula-btn--ghost">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 1020 12M4 12a9 9 0 0115.36-6.36"/>
+        </svg>
+        <?= $escaper->escapeHtml(__('Reorder')) ?>
+    </a>
+<?php endif; ?>

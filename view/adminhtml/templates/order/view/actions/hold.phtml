@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Nebula\Theme\Block\OrderView $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Sales\Api\Data\OrderInterface $order */
+$order = $block->getOrder();
+?>
+<?php if ($order->canHold()) : ?>
+    <button type="button"
+            class="nebula-btn nebula-btn--ghost"
+            @click="window.Nebula.postAction('<?= $escaper->escapeJs($block->getHoldUrl()) ?>')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <?= $escaper->escapeHtml(__('Hold')) ?>
+    </button>
+<?php endif; ?>
