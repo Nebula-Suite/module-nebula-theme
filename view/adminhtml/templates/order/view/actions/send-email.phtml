@@ -7,7 +7,7 @@ declare(strict_types=1);
 ?>
 <?php if ($block->canSendEmail()) : ?>
     <button type="button"
-       class="nebula-btn nebula-btn--ghost"
+       class="nebula-btn nebula-btn-ghost"
        @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Send order email?')) ?>', message: '<?= $escaper->escapeJs((string) __('Magento will send the order update email to the customer.')) ?>', confirmText: '<?= $escaper->escapeJs((string) __('Send Email')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Cancel')) ?>' })) { const f = document.createElement('form'); f.method = 'POST'; f.action = '<?= $escaper->escapeJs($block->getEmailUrl()) ?>'; const k = document.createElement('input'); k.type = 'hidden'; k.name = 'form_key'; k.value = '<?= $escaper->escapeJs($block->getFormKeyValue()) ?>'; f.appendChild(k); document.body.appendChild(f); f.submit(); } })()">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8m-16 8h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2z"/>
