@@ -122,6 +122,121 @@
         </arguments>
     </type>
 
+    <type name="Nebula\Core\Model\Brief\BlockPool">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="orders" xsi:type="object">Nebula\Theme\Model\Brief\OrdersProvider\Proxy</item>
+                <item name="bestsellers" xsi:type="object">Nebula\Theme\Model\Brief\BestsellersProvider\Proxy</item>
+                <item name="low_stock" xsi:type="object">Nebula\Theme\Model\Brief\LowStockProvider\Proxy</item>
+                <item name="refunds" xsi:type="object">Nebula\Theme\Model\Brief\RefundsProvider\Proxy</item>
+                <item name="reviews" xsi:type="object">Nebula\Theme\Model\Brief\ReviewsProvider\Proxy</item>
+                <item name="failed_search" xsi:type="object">Nebula\Theme\Model\Brief\FailedSearchProvider\Proxy</item>
+                <item name="customers" xsi:type="object">Nebula\Theme\Model\Brief\CustomersProvider\Proxy</item>
+                <item name="up_next" xsi:type="object">Nebula\Theme\Model\Brief\UpNextProvider\Proxy</item>
+                <item name="store_health" xsi:type="object">Nebula\Theme\Model\Brief\StoreHealthProvider\Proxy</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!--
+        Morning Brief role presets, in the order the best fit tie breaks. Positions use the
+        providers' sort order scale; a block a preset neither places nor hides keeps its own.
+    -->
+    <type name="Nebula\Core\Model\Brief\PresetPool">
+        <arguments>
+            <argument name="presets" xsi:type="array">
+                <item name="merchant" xsi:type="array">
+                    <item name="label" xsi:type="string" translatable="true">Merchant</item>
+                </item>
+                <item name="operations" xsi:type="array">
+                    <item name="label" xsi:type="string" translatable="true">Operations</item>
+                    <item name="positions" xsi:type="array">
+                        <item name="orders" xsi:type="number">10</item>
+                        <item name="low_stock" xsi:type="number">20</item>
+                        <item name="refunds" xsi:type="number">30</item>
+                        <item name="up_next" xsi:type="number">40</item>
+                    </item>
+                    <item name="hidden" xsi:type="array">
+                        <item name="headline" xsi:type="string">headline</item>
+                        <item name="bestsellers" xsi:type="string">bestsellers</item>
+                        <item name="reviews" xsi:type="string">reviews</item>
+                        <item name="failed_search" xsi:type="string">failed_search</item>
+                        <item name="customers" xsi:type="string">customers</item>
+                        <item name="store_health" xsi:type="string">store_health</item>
+                    </item>
+                </item>
+                <item name="sales" xsi:type="array">
+                    <item name="label" xsi:type="string" translatable="true">Sales and service</item>
+                    <item name="positions" xsi:type="array">
+                        <item name="headline" xsi:type="number">10</item>
+                        <item name="orders" xsi:type="number">20</item>
+                        <item name="refunds" xsi:type="number">30</item>
+                        <item name="reviews" xsi:type="number">40</item>
+                        <item name="customers" xsi:type="number">50</item>
+                    </item>
+                    <item name="hidden" xsi:type="array">
+                        <item name="bestsellers" xsi:type="string">bestsellers</item>
+                        <item name="low_stock" xsi:type="string">low_stock</item>
+                        <item name="failed_search" xsi:type="string">failed_search</item>
+                        <item name="up_next" xsi:type="string">up_next</item>
+                        <item name="store_health" xsi:type="string">store_health</item>
+                    </item>
+                </item>
+                <item name="content" xsi:type="array">
+                    <item name="label" xsi:type="string" translatable="true">Content and marketing</item>
+                    <item name="positions" xsi:type="array">
+                        <item name="headline" xsi:type="number">10</item>
+                        <item name="reviews" xsi:type="number">20</item>
+                        <item name="bestsellers" xsi:type="number">30</item>
+                        <item name="failed_search" xsi:type="number">40</item>
+                        <item name="up_next" xsi:type="number">50</item>
+                    </item>
+                    <item name="hidden" xsi:type="array">
+                        <item name="orders" xsi:type="string">orders</item>
+                        <item name="low_stock" xsi:type="string">low_stock</item>
+                        <item name="refunds" xsi:type="string">refunds</item>
+                        <item name="customers" xsi:type="string">customers</item>
+                        <item name="store_health" xsi:type="string">store_health</item>
+                    </item>
+                </item>
+                <item name="analytics" xsi:type="array">
+                    <item name="label" xsi:type="string" translatable="true">Analytics</item>
+                    <item name="positions" xsi:type="array">
+                        <item name="headline" xsi:type="number">10</item>
+                        <item name="bestsellers" xsi:type="number">20</item>
+                        <item name="failed_search" xsi:type="number">30</item>
+                        <item name="customers" xsi:type="number">40</item>
+                    </item>
+                    <item name="hidden" xsi:type="array">
+                        <item name="orders" xsi:type="string">orders</item>
+                        <item name="low_stock" xsi:type="string">low_stock</item>
+                        <item name="refunds" xsi:type="string">refunds</item>
+                        <item name="reviews" xsi:type="string">reviews</item>
+                        <item name="up_next" xsi:type="string">up_next</item>
+                        <item name="store_health" xsi:type="string">store_health</item>
+                    </item>
+                </item>
+                <item name="technical" xsi:type="array">
+                    <item name="label" xsi:type="string" translatable="true">Technical</item>
+                    <item name="positions" xsi:type="array">
+                        <item name="store_health" xsi:type="number">10</item>
+                        <item name="up_next" xsi:type="number">20</item>
+                    </item>
+                    <item name="hidden" xsi:type="array">
+                        <item name="headline" xsi:type="string">headline</item>
+                        <item name="orders" xsi:type="string">orders</item>
+                        <item name="bestsellers" xsi:type="string">bestsellers</item>
+                        <item name="low_stock" xsi:type="string">low_stock</item>
+                        <item name="refunds" xsi:type="string">refunds</item>
+                        <item name="reviews" xsi:type="string">reviews</item>
+                        <item name="failed_search" xsi:type="string">failed_search</item>
+                        <item name="customers" xsi:type="string">customers</item>
+                    </item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+
     <!--
         Product gallery: accept the formats this install's image adapter can actually decode. The
         controller's allowlist is a hardcoded private property with no DI seam, so the widening has
