@@ -71,6 +71,12 @@
              loadArea re-render cannot wipe them). -->
         <referenceBlock name="search" remove="true"/>
 
+        <!-- Core's Customer's Activities sidebar (the customer's cart, wishlist, last ordered and
+             viewed items) was rendered into a container that is never shown, so its Clear Shopping
+             Cart and Update Changes buttons sat in the DOM with no handler (admin#36). The customer
+             edit page's Shopping Cart tab is where Nebula manages that cart. -->
+        <referenceBlock name="sidebar" remove="true"/>
+
         <!-- Gift options: Nebula's own panel instead of core's per-item "Gift Options" links and
              Prototype tooltip popup. The core children (gift_options_link and its item data and
              form blocks) stay declared but are never rendered, because this template does not call

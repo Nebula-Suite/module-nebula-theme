@@ -119,7 +119,7 @@ $field = static function (array $data) use ($block, $nameless): string {
     // The region pair is hand-rolled rather than two field.phtml calls because
     // the two controls share one label and swap on the country cascade. Names
     // are emitted only when present, matching field.phtml's nameless handling.
-    $nameAttr = static function (string $field) use ($block, $name): string {
+    $nameAttr = static function (string $field) use ($escaper, $name): string {
         $n = $name($field);
         return $n !== '' ? ' name="' . $escaper->escapeHtmlAttr($n) . '"' : '';
     };
