@@ -15,6 +15,11 @@
             <block class="Nebula\Theme\Block\OrderView"
                    name="nebula.order_view"
                    after="-">
+                <container name="nebula.order_view.status" as="status">
+                    <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.status.chip"
+                           template="Nebula_Theme::order/view/status-chip.phtml"/>
+                </container>
                 <container name="nebula.order_view.actions" as="actions">
                     <block class="Nebula\Theme\Block\OrderView"
                            name="nebula.order_view.actions.send_email"

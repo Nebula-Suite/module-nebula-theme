@@ -24,9 +24,7 @@ $statusHistories = $order->getStatusHistoryCollection();
                 <h1 class="nebula-page-title truncate">
                     <?= $escaper->escapeHtml(__('Order #%1', $order->getIncrementId())) ?>
                 </h1>
-                <span class="nebula-chip <?= $escaper->escapeHtmlAttr($block->getStatusChipModifier()) ?>">
-                    <?= $escaper->escapeHtml($block->getStatusLabel()) ?>
-                </span>
+                <?= $block->getChildHtml('status') ?>
                 <p class="nebula-page-subtitle truncate">
                     <?= $escaper->escapeHtml($order->getCustomerFirstname() . ' ' . $order->getCustomerLastname()) ?>
                     <?php if ($order->getCustomerEmail()) : ?>
