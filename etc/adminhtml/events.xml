@@ -9,4 +9,8 @@
         <observer name="nebula_theme_shipment_label_bootstrap"
                   instance="Nebula\Theme\Observer\ShipmentLabelBootstrap"/>
     </event>
+    <event name="nebula_definition_resolved_after">
+        <observer name="nebula_theme_drop_free_shipping"
+                  instance="Nebula\Theme\Observer\DropFreeShippingWithoutOfflineShipping"/>
+    </event>
 </config>

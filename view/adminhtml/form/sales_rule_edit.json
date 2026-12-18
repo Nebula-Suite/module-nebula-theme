@@ -162,6 +162,18 @@
           "type": "toggle",
           "position": 45
         },
+        "simple_free_shipping": {
+          "label": "Free Shipping",
+          "type": "select",
+          "position": 47,
+          "default": "0",
+          "note": "The shipment option only works with carriers that read the shipment flag, such as the Free Shipping method. Flat rate ignores it.",
+          "options": [
+            {"value": "0", "label": "No"},
+            {"value": "1", "label": "For matching items only"},
+            {"value": "2", "label": "For shipment with matching items"}
+          ]
+        },
         "stop_rules_processing": {
           "label": "Discard Subsequent Rules",
           "type": "toggle",

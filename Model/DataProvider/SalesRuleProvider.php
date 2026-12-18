@@ -74,6 +74,7 @@ class SalesRuleProvider implements DataProviderInterface
             'discount_amount' => $rule->getDiscountAmount(),
             'discount_qty' => $rule->getDiscountQty(),
             'discount_step' => $rule->getDiscountStep(),
+            'simple_free_shipping' => (string) ($rule->getData('simple_free_shipping') ?? '0'),
             'stop_rules_processing' => $rule->getStopRulesProcessing() ? '1' : '0',
             'sort_order' => $rule->getSortOrder(),
             'conditions_serialized' => $conditionsSerialized,
