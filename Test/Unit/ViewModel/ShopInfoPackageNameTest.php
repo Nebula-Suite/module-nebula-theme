@@ -119,7 +119,7 @@ class ShopInfoPackageNameTest extends TestCase
 
         $data = json_decode((string) file_get_contents($manifest), true);
         $this->assertIsArray($data);
-        $this->assertSame('1.5.0', $data['extra']['nebula-release'] ?? null);
+        $this->assertSame('1.6.0', $data['extra']['nebula-release'] ?? null);
 
         // Until #357 this asserted the OPPOSITE — that no manifest declares a `version` at all,
         // because Packagist infers one from the VCS tag. The rename (#339) dropped the versions
