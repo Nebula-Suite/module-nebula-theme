@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nebula\Theme\ViewModel;
 
 use Magento\Catalog\Model\ResourceModel\Category\CollectionFactory;
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 
 /**
@@ -19,8 +20,17 @@ class CategoryTree implements ArgumentInterface
     private ?array $items = null;
 
     public function __construct(
-        private readonly CollectionFactory $categoryCollectionFactory
+        private readonly CollectionFactory $categoryCollectionFactory,
+        private readonly AuthorizationInterface $authorization
     ) {
+    }
+
+    /**
+     * Whether the admin may create categories, which decides if the product edit offers New Category.
+     */
+    public function canCreate(): bool
+    {
+        return $this->authorization->isAllowed('Magento_Catalog::categories');
     }
 
     /**

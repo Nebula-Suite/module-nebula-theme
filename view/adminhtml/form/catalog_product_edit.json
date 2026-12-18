@@ -13,11 +13,15 @@
     "title": "Product",
     "saveUrl": "catalog/product/save",
     "backUrl": "catalog/product/index",
-    "deleteUrl": "catalog/product/delete",
+    "deleteUrl": "nebula/product/delete",
     "identifierField": "id",
     "identifierParam": "id",
     "fieldPrefix": "product",
-    "hiddenParams": ["type", "set", "store"]
+    "hiddenParams": ["type", "set", "store"],
+    "buttons": [
+      { "label": "Save & New", "saveBack": "new", "showWhen": "always", "acl": "Magento_Catalog::products" },
+      { "label": "Save & Duplicate", "saveBack": "duplicate", "acl": "Magento_Catalog::products" }
+    ]
   },
   "layout": [
     {

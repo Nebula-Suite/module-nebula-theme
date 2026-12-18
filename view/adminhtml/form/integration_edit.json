@@ -19,7 +19,16 @@
     "title": "Integration",
     "identifierField": "integration_id",
     "backUrl": "adminhtml/integration/index",
-    "saveUrl": "adminhtml/integration/save"
+    "saveUrl": "adminhtml/integration/save",
+    "buttons": [
+      {
+        "label": "Save & Activate",
+        "submitsForm": true,
+        "action": "nebula/integration/saveActivate",
+        "class": "primary",
+        "showWhen": "always"
+      }
+    ]
   },
   "fieldsets": {
     "general": {

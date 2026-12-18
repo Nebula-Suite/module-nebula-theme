@@ -40,7 +40,7 @@ $statusHistories = $order->getStatusHistoryCollection();
                     </svg>
                     <?= $escaper->escapeHtml(__('Back')) ?>
                 </a>
-                <?php if ($block->canSendEmail() || $block->canReorder() || $order->canInvoice() || $order->canShip() || $order->canCreditmemo() || $order->canCancel() || $order->canHold() || $order->canUnhold()) : ?>
+                <?php if ($block->canSendEmail() || $block->canReorder() || $block->canInvoiceOrder() || $block->canShipOrder() || $block->canCreditmemoOrder() || $block->canCancelOrder() || $block->canHoldOrder() || $block->canUnholdOrder()) : ?>
                     <div class="nebula-toolbar-sep hidden sm:block"></div>
                 <?php endif; ?>
 
@@ -185,6 +185,48 @@ $statusHistories = $order->getStatusHistoryCollection();
             </div>
         </div>
     </div>
+
+    <?php if ($block->canShowGiftMessage()) :
+        $giftMessage = $block->getGiftMessage();
+        $giftId = (int) $order->getEntityId();
+        $giftConfig = json_encode([
+            'saveUrl' => $block->getGiftMessageSaveUrl(),
+            'orderId' => $giftId,
+            'values' => $giftMessage,
+            'savedMessage' => (string) __('You saved the gift card message.'),
+            'failedMessage' => (string) __('Something went wrong while saving the gift message.'),
+        ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
+        ?>
+    <div class="nebula-panel nebula-panel--spaced" id="order-gift-message"
+         x-data="nebulaOrderGiftMessage(<?= $escaper->escapeHtmlAttr($giftConfig) ?>)">
+        <div class="nebula-panel__head">
+            <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Gift Message for the Entire Order')) ?></span>
+        </div>
+        <div class="nebula-panel__body">
+            <div class="nebula-grid2">
+                <div class="nebula-field">
+                    <label for="order-gift-sender"><?= $escaper->escapeHtml(__('From Name')) ?></label>
+                    <input id="order-gift-sender" type="text" class="nebula-control" x-model="sender"/>
+                </div>
+                <div class="nebula-field">
+                    <label for="order-gift-recipient"><?= $escaper->escapeHtml(__('To Name')) ?></label>
+                    <input id="order-gift-recipient" type="text" class="nebula-control" x-model="recipient"/>
+                </div>
+                <div class="nebula-field nebula-field-full">
+                    <label for="order-gift-message-text"><?= $escaper->escapeHtml(__('Message')) ?></label>
+                    <textarea id="order-gift-message-text" rows="3" class="nebula-control" x-model="message"></textarea>
+                </div>
+            </div>
+            <div class="mt-3 flex items-center gap-3">
+                <button type="button" class="nebula-btn nebula-btn--primary" :disabled="busy" @click="save()">
+                    <?= $escaper->escapeHtml(__('Save Gift Message')) ?>
+                </button>
+                <p role="status" class="nebula-inline-result" x-show="status" x-cloak
+                   :class="failed ? 'is-invalid' : 'is-valid'" x-text="status"></p>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <!-- Comments / History -->
     <div class="nebula-panel">

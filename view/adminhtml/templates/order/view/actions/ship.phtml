@@ -7,7 +7,7 @@ declare(strict_types=1);
 /** @var \Magento\Sales\Api\Data\OrderInterface $order */
 $order = $block->getOrder();
 ?>
-<?php if ($order->canShip()) : ?>
+<?php if ($block->canShipOrder()) : ?>
     <a href="<?= $escaper->escapeUrl($block->getShipUrl()) ?>"
        class="nebula-btn nebula-btn-primary">
         <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">

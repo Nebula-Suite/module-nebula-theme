@@ -114,6 +114,54 @@ $treeConfig = json_encode([
         <?= $escaper->escapeHtml((string) __('Browse Category Tree')) ?>
     </button>
 
+    <?php if ($viewModel->canCreate()) : ?>
+    <div x-data="nebulaNewCategory(<?= $escaper->escapeHtmlAttr((string) json_encode([
+        'url' => $block->getUrl('catalog/category/save'),
+        'formKey' => $formBlock->getFormKey(),
+        'parents' => $options,
+    ], JSON_HEX_APOS | JSON_HEX_QUOT)) ?>)" class="inline-block">
+        <button type="button" @click="open()" data-nebula-new-category class="nebula-icon-btn">
+            <svg width="16" height="16" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <?= $escaper->escapeHtml((string) __('New Category')) ?>
+        </button>
+
+        <template x-teleport="body">
+            <div x-show="isOpen" x-cloak
+                 class="fixed inset-0 z-[9999] flex items-center justify-center"
+                 @keydown.escape.window="close()">
+                <div class="nebula-scrim absolute inset-0" @click="close()"></div>
+                <form class="nebula-modal--frame relative w-full max-w-md flex flex-col"
+                      role="dialog" aria-modal="true" aria-labelledby="nebula-new-category-title"
+                      data-nebula-new-category-form
+                      @submit.prevent="submit()" @click.stop>
+                    <div class="nebula-modal__head shrink-0">
+                        <h2 id="nebula-new-category-title" class="nebula-modal__title"><?= $escaper->escapeHtml((string) __('New Category')) ?></h2>
+                    </div>
+                    <div class="px-6 py-4 flex flex-col gap-4">
+                        <p x-show="error" x-text="error" role="alert" class="nebula-alert nebula-alert-error"></p>
+                        <div>
+                            <label for="nebula-new-category-name" class="nebula-stack-label"><?= $escaper->escapeHtml((string) __('Category Name')) ?></label>
+                            <input type="text" id="nebula-new-category-name" x-ref="name" x-model="name" required class="nebula-control">
+                        </div>
+                        <div>
+                            <label for="nebula-new-category-parent" class="nebula-stack-label"><?= $escaper->escapeHtml((string) __('Parent Category')) ?></label>
+                            <select id="nebula-new-category-parent" x-model="parent" class="nebula-control">
+                                <template x-for="option in parents" :key="option.value">
+                                    <option :value="option.value" x-text="option.path"></option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 px-6 py-4">
+                        <button type="button" @click="close()" class="nebula-btn nebula-btn-ghost"><?= $escaper->escapeHtml((string) __('Cancel')) ?></button>
+                        <button type="submit" :disabled="saving" class="nebula-btn nebula-btn--primary"><?= $escaper->escapeHtml((string) __('Create Category')) ?></button>
+                    </div>
+                </form>
+            </div>
+        </template>
+    </div>
+    <?php endif; ?>
+
     <!-- Tree Modal -->
     <template x-teleport="body">
         <div x-show="treeOpen" x-cloak

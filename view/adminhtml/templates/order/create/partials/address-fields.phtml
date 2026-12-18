@@ -165,4 +165,18 @@ $field = static function (array $data) use ($block, $nameless): string {
     'name' => $name('vat_id'),
     'attrs' => 'x-model="vatId"',
 ]) ?>
+    <?php if (!$nameless) : ?>
+    <div class="nebula-field nebula-field-full nebula-vat-check">
+        <button type="button" class="nebula-btn nebula-btn-ghost"
+                :disabled="vatBusy || !vatId || !countryId"
+                data-url="<?= $escaper->escapeHtmlAttr($addressForm->getVatValidateUrl()) ?>"
+                data-store-id="<?= $escaper->escapeHtmlAttr((string) $addressForm->getStoreId()) ?>"
+                data-valid-message="<?= $escaper->escapeHtmlAttr(__('The VAT ID is valid.')) ?>"
+                data-invalid-message="<?= $escaper->escapeHtmlAttr(__('The VAT ID entered (%s) is not a valid VAT ID.')) ?>"
+                data-failed-message="<?= $escaper->escapeHtmlAttr(__('Something went wrong while validating the VAT ID.')) ?>"
+                @click="validateVat($el)"><?= $escaper->escapeHtml(__('Validate VAT Number')) ?></button>
+        <p class="nebula-inline-result" role="status" x-show="vatMessage" x-cloak
+           :class="vatValid ? 'is-valid' : 'is-invalid'" x-text="vatMessage"></p>
+    </div>
+    <?php endif; ?>
 </div>

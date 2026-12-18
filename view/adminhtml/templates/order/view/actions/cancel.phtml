@@ -7,7 +7,7 @@ declare(strict_types=1);
 /** @var \Magento\Sales\Api\Data\OrderInterface $order */
 $order = $block->getOrder();
 ?>
-<?php if ($order->canCancel()) : ?>
+<?php if ($block->canCancelOrder()) : ?>
     <button type="button"
             class="nebula-btn nebula-btn-danger"
             @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Cancel this order?')) ?>', message: '<?= $escaper->escapeJs((string) __('The order will be marked as cancelled.')) ?>', danger: true, confirmText: '<?= $escaper->escapeJs((string) __('Cancel order')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Keep order')) ?>' })) { window.Nebula.postAction('<?= $escaper->escapeJs($block->getCancelUrl()) ?>'); } })()">

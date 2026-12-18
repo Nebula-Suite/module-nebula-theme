@@ -8,10 +8,14 @@ use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Data\Form\FormKey;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Framework\View\Element\Template;
+use Magento\GiftMessage\Helper\Message as GiftMessageHelper;
+use Magento\GiftMessage\Model\MessageFactory;
 use Magento\Framework\View\Element\Template\Context;
+use Magento\InventoryInStorePickupSalesApi\Model\IsStorePickupOrderInterface;
 use Magento\Sales\Api\Data\OrderInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Helper\Reorder as ReorderHelper;
+use Magento\Sales\Model\Order;
 
 class OrderView extends Template
 {
@@ -24,6 +28,9 @@ class OrderView extends Template
         private readonly PriceCurrencyInterface $priceCurrency,
         private readonly AuthorizationInterface $authorization,
         private readonly ReorderHelper $reorderHelper,
+        private readonly IsStorePickupOrderInterface $isStorePickupOrder,
+        private readonly GiftMessageHelper $giftMessageHelper,
+        private readonly MessageFactory $giftMessageFactory,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -57,6 +64,49 @@ class OrderView extends Template
         return $this->priceCurrency->format((float) $price, false, 2);
     }
 
+    /**
+     * Does the store config allow a gift message on this order?
+     *
+     * @return bool
+     */
+    public function canShowGiftMessage(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order instanceof Order
+            && (bool) $this->giftMessageHelper->isMessagesAllowed('order', $order, $order->getStoreId());
+    }
+
+    /**
+     * The order's gift message, empty strings when it has none.
+     *
+     * @return array{sender:string,recipient:string,message:string}
+     */
+    public function getGiftMessage(): array
+    {
+        $id = (int) $this->getOrder()?->getGiftMessageId();
+        $message = $id ? $this->giftMessageFactory->create()->load($id) : null;
+
+        return [
+            'sender' => (string) $message?->getSender(),
+            'recipient' => (string) $message?->getRecipient(),
+            'message' => (string) $message?->getMessage(),
+        ];
+    }
+
+    /**
+     * Core's gift message save, the controller behind the order view's Save Gift Message.
+     *
+     * @return string
+     */
+    public function getGiftMessageSaveUrl(): string
+    {
+        return $this->getUrl(
+            'sales/order_view_giftmessage/save',
+            ['entity' => $this->getOrder()?->getEntityId(), 'type' => 'order']
+        );
+    }
+
     public function getBackUrl(): string
     {
         return $this->getUrl('sales/order/');
@@ -74,6 +124,90 @@ class OrderView extends Template
         return $order !== null
             && !$order->isCanceled()
             && $this->authorization->isAllowed('Magento_Sales::email');
+    }
+
+    /**
+     * Whether the order allows it and the role holds Magento_Sales::invoice, as core's order view checks.
+     *
+     * @return bool
+     */
+    public function canInvoiceOrder(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && $this->authorization->isAllowed('Magento_Sales::invoice')
+            && $order->canInvoice();
+    }
+
+    /**
+     * Whether the order allows it and the role holds Magento_Sales::ship, as core's order view checks.
+     *
+     * @return bool
+     */
+    public function canShipOrder(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && $this->authorization->isAllowed('Magento_Sales::ship')
+            && $order->canShip() && !$this->isPickupOrder();
+    }
+
+    /**
+     * Whether the order allows it and the role holds Magento_Sales::creditmemo, as core's order view checks.
+     *
+     * @return bool
+     */
+    public function canCreditmemoOrder(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && $this->authorization->isAllowed('Magento_Sales::creditmemo')
+            && $order->canCreditmemo();
+    }
+
+    /**
+     * Whether the order allows it and the role holds Magento_Sales::cancel, as core's order view checks.
+     *
+     * @return bool
+     */
+    public function canCancelOrder(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && $this->authorization->isAllowed('Magento_Sales::cancel')
+            && $order->canCancel();
+    }
+
+    /**
+     * Whether the order allows it and the role holds Magento_Sales::hold, as core's order view checks.
+     *
+     * @return bool
+     */
+    public function canHoldOrder(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && $this->authorization->isAllowed('Magento_Sales::hold')
+            && $order->canHold();
+    }
+
+    /**
+     * Whether the order allows it and the role holds Magento_Sales::unhold, as core's order view checks.
+     *
+     * @return bool
+     */
+    public function canUnholdOrder(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && $this->authorization->isAllowed('Magento_Sales::unhold')
+            && $order->canUnhold();
     }
 
     public function getEmailUrl(): string
@@ -97,6 +231,28 @@ class OrderView extends Template
     public function getCancelUrl(): string
     {
         return $this->getUrl('sales/*/cancel', ['order_id' => $this->getOrder()?->getEntityId()]);
+    }
+
+    /**
+     * Whether the order is a store pickup order the admin may tell is ready, as core's button does.
+     * Core also drops Ship for these orders: the notify action creates the shipment itself.
+     *
+     * @return bool
+     */
+    public function isPickupOrder(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && !$order->isCanceled()
+            && $order->getState() !== Order::STATE_CLOSED
+            && $this->authorization->isAllowed('Magento_Sales::emails')
+            && $this->isStorePickupOrder->execute((int) $order->getEntityId());
+    }
+
+    public function getNotifyPickupUrl(): string
+    {
+        return $this->getUrl('sales/*/notifyPickup', ['order_id' => $this->getOrder()?->getEntityId()]);
     }
 
     public function getHoldUrl(): string

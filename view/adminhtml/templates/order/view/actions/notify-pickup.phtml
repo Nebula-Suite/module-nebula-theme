@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Nebula\Theme\Block\OrderView $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->isPickupOrder()) : ?>
+    <button type="button"
+            class="nebula-btn nebula-btn-primary"
+            @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Notify the customer?')) ?>', message: '<?= $escaper->escapeJs((string) __('The customer is told the order is ready for pickup. A shipment is created if there is none yet.')) ?>', confirmText: '<?= $escaper->escapeJs((string) __('Notify customer')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Not yet')) ?>' })) { window.location.href = '<?= $escaper->escapeJs($block->getNotifyPickupUrl()) ?>'; } })()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.9 5.3a2 2 0 002.2 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+        <?= $escaper->escapeHtml(__('Notify Order is Ready for Pickup')) ?>
+    </button>
+<?php endif; ?>

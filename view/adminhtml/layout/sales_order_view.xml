@@ -34,6 +34,9 @@
                            name="nebula.order_view.actions.ship"
                            template="Nebula_Theme::order/view/actions/ship.phtml"/>
                     <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.notify_pickup"
+                           template="Nebula_Theme::order/view/actions/notify-pickup.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
                            name="nebula.order_view.actions.credit_memo"
                            template="Nebula_Theme::order/view/actions/credit-memo.phtml"/>
                     <block class="Nebula\Theme\Block\OrderView"
