@@ -17,11 +17,6 @@
     "saveUrl": "newsletter/template/save",
     "buttons": [
       {
-        "label": "Reset",
-        "url": "newsletter/template/edit",
-        "class": "ghost"
-      },
-      {
         "label": "Preview Template",
         "submitsForm": true,
         "action": "newsletter/template/drop",

@@ -18,6 +18,14 @@
       "label": "Add New Rule",
       "url": "catalog_rule/promo_catalog/new"
     },
+    "buttons": [
+      {
+        "label": "Apply Rules",
+        "url": "catalog_rule/promo_catalog/applyRules",
+        "acl": "Magento_CatalogRule::promo_catalog",
+        "variant": "secondary"
+      }
+    ],
     "massActions": false
   },
   "columns": {

@@ -14,6 +14,16 @@
     "identifierField": "queue_id",
     "backUrl": "newsletter/queue/index",
     "saveUrl": "newsletter/queue/save",
+    "buttons": [
+      {
+        "label": "Preview Template",
+        "submitsForm": true,
+        "action": "newsletter/queue/drop",
+        "target": "modal",
+        "showWhen": "always",
+        "class": "ghost"
+      }
+    ],
     "hiddenInputs": {
       "template_id": "template_id"
     }

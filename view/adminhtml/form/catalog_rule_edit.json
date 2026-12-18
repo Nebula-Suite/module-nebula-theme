@@ -15,6 +15,15 @@
     "backUrl": "catalog_rule/promo_catalog/index",
     "deleteUrl": "catalog_rule/promo_catalog/delete",
     "saveUrl": "catalog_rule/promo_catalog/save",
+    "buttons": [
+      {
+        "label": "Save and Apply",
+        "submitsForm": true,
+        "action": "catalog_rule/promo_catalog/save/auto_apply/1",
+        "showWhen": "always",
+        "class": "ghost"
+      }
+    ],
     "layout": "two-column"
   },
   "fieldsets": {
