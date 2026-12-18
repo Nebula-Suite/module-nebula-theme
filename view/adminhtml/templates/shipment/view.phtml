@@ -12,7 +12,6 @@ if (!$shipment) {
 $order = $shipment->getOrder();
 $billing = $order?->getBillingAddress();
 $shipping = $order?->getShippingAddress();
-$tracks = $shipment->getTracks();
 $comments = $shipment->getCommentsCollection();
 ?>
 
@@ -32,6 +31,17 @@ $comments = $shipment->getCommentsCollection();
                 </p>
             </div>
             <div class="flex items-center gap-2">
+                <?php if ($block->canSendEmail()) : ?>
+                    <button type="button"
+                            class="nebula-btn nebula-btn--ghost"
+                            data-nebula-send-email
+                            @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Send shipment email?')) ?>', message: '<?= $escaper->escapeJs((string) __('Are you sure you want to send a Shipment email to customer?')) ?>', confirmText: '<?= $escaper->escapeJs((string) __('Send Tracking Information')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Cancel')) ?>' })) { window.Nebula.postAction('<?= $escaper->escapeJs($block->getEmailUrl()) ?>'); } })()">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8m-16 8h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+                        </svg>
+                        <?= $escaper->escapeHtml(__('Send Tracking Information')) ?>
+                    </button>
+                <?php endif; ?>
                 <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>"
                    class="nebula-btn nebula-btn--ghost">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -70,34 +80,7 @@ $comments = $shipment->getCommentsCollection();
         </div>
     </div>
 
-    <?php if (!empty($tracks)) : ?>
-    <!-- Tracking -->
-    <div class="nebula-option-card mb-6">
-        <div class="nebula-option-card__head">
-            <h3 class="nebula-option-card__title"><?= $escaper->escapeHtml(__('Tracking Information')) ?></h3>
-        </div>
-        <div class="nebula-doc-table__scroll">
-            <table class="nebula-doc-table">
-                <thead>
-                    <tr>
-                        <th><?= $escaper->escapeHtml(__('Carrier')) ?></th>
-                        <th><?= $escaper->escapeHtml(__('Title')) ?></th>
-                        <th><?= $escaper->escapeHtml(__('Tracking Number')) ?></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($tracks as $track) : ?>
-                        <tr>
-                            <td><?= $escaper->escapeHtml($track->getCarrierCode()) ?></td>
-                            <td><?= $escaper->escapeHtml($track->getTitle()) ?></td>
-                            <td class="nebula-mini-table__mono"><?= $escaper->escapeHtml($track->getTrackNumber()) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <?php endif; ?>
+    <?= $block->getChildHtml('tracking') ?>
 
     <!-- Items Shipped -->
     <div class="nebula-option-card mb-6">

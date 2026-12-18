@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Block;
 
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Data\Form\FormKey;
 use Magento\Framework\Pricing\PriceCurrencyInterface;
 use Magento\Framework\View\Element\Template;
@@ -19,6 +20,7 @@ class InvoiceView extends Template
         Context $context,
         private readonly InvoiceRepositoryInterface $invoiceRepository,
         private readonly FormKey $formKey,
+        private readonly AuthorizationInterface $authorization,
         private readonly PriceCurrencyInterface $priceCurrency,
         array $data = []
     ) {
@@ -41,6 +43,22 @@ class InvoiceView extends Template
         }
 
         return $this->invoice;
+    }
+
+    public function canSendEmail(): bool
+    {
+        return $this->getInvoice() !== null
+            && $this->authorization->isAllowed('Magento_Sales::emails');
+    }
+
+    public function getEmailUrl(): string
+    {
+        $document = $this->getInvoice();
+
+        return $this->getUrl('sales/*/email', [
+            'order_id' => $document?->getOrderId(),
+            'invoice_id' => $document?->getEntityId(),
+        ]);
     }
 
     public function getFormKeyValue(): string

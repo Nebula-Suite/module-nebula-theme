@@ -34,6 +34,17 @@ $comments = $creditmemo->getCommentsCollection();
                 </p>
             </div>
             <div class="flex items-center gap-2">
+                <?php if ($block->canSendEmail()) : ?>
+                    <button type="button"
+                            class="nebula-btn nebula-btn--ghost"
+                            data-nebula-send-email
+                            @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Send credit memo email?')) ?>', message: '<?= $escaper->escapeJs((string) __('Are you sure you want to send a credit memo email to customer?')) ?>', confirmText: '<?= $escaper->escapeJs((string) __('Send Email')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Cancel')) ?>' })) { window.Nebula.postAction('<?= $escaper->escapeJs($block->getEmailUrl()) ?>'); } })()">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8m-16 8h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+                        </svg>
+                        <?= $escaper->escapeHtml(__('Send Email')) ?>
+                    </button>
+                <?php endif; ?>
                 <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>"
                    class="nebula-btn nebula-btn--ghost">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">

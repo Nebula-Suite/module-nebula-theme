@@ -16,6 +16,7 @@
 
         <!-- Core's items block keeps its per-type renderers; only the templates are Nebula's. -->
         <move element="shipment_items" destination="nebula.shipment_view" as="items"/>
+        <move element="shipment_tracking" destination="nebula.shipment_view" as="tracking"/>
         <referenceBlock name="shipment_items" template="Nebula_Theme::shipment/view/items.phtml"/>
         <referenceBlock name="default" template="Nebula_Theme::shipment/view/items/renderer/default.phtml"/>
         <referenceBlock name="bundle" template="Nebula_Theme::shipment/view/items/renderer/bundle.phtml"/>

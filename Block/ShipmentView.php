@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Block;
 
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Data\Form\FormKey;
 use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Element\Template\Context;
@@ -18,6 +19,7 @@ class ShipmentView extends Template
         Context $context,
         private readonly ShipmentRepositoryInterface $shipmentRepository,
         private readonly FormKey $formKey,
+        private readonly AuthorizationInterface $authorization,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -39,6 +41,17 @@ class ShipmentView extends Template
         }
 
         return $this->shipment;
+    }
+
+    public function canSendEmail(): bool
+    {
+        return $this->getShipment() !== null
+            && $this->authorization->isAllowed('Magento_Sales::emails');
+    }
+
+    public function getEmailUrl(): string
+    {
+        return $this->getUrl('adminhtml/order_shipment/email', ['shipment_id' => $this->getShipment()?->getEntityId()]);
     }
 
     public function getFormKeyValue(): string
