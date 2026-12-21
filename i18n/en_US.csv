@@ -650,3 +650,5 @@ Generate,Generate
 "After saving you will be logged out; log in again with your new password.","After saving you will be logged out; log in again with your new password."
 "Your password has been changed. Log in with your new password.","Your password has been changed. Log in with your new password."
 "The shipment option only works with carriers that read the shipment flag, such as the Free Shipping method. Flat rate ignores it.","The shipment option only works with carriers that read the shipment flag, such as the Free Shipping method. Flat rate ignores it."
+"Not shown by Nebula:","Not shown by Nebula:"
+"These product form tabs come from other modules. Their fields are not part of this form.","These product form tabs come from other modules. Their fields are not part of this form."

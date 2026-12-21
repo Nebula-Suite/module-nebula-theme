@@ -2,6 +2,8 @@
 "After saving you will be logged out; log in again with your new password.","Nach dem Speichern werden Sie abgemeldet; melden Sie sich danach mit Ihrem neuen Passwort wieder an."
 "Your password has been changed. Log in with your new password.","Ihr Passwort wurde geändert. Melden Sie sich mit Ihrem neuen Passwort an."
 "The shipment option only works with carriers that read the shipment flag, such as the Free Shipping method. Flat rate ignores it.","Die Option für die Lieferung funktioniert nur mit Versandarten, die das Lieferungs-Flag auswerten, etwa die Methode Kostenloser Versand. Pauschalversand ignoriert sie."
+"Not shown by Nebula:","Von Nebula nicht angezeigt:"
+"These product form tabs come from other modules. Their fields are not part of this form.","Diese Produktformular-Tabs stammen aus anderen Modulen. Ihre Felder sind nicht Teil dieses Formulars."
 "Merchant","Shopbetreiber"
 "Operations","Betrieb"
 "Sales and service","Vertrieb und Service"

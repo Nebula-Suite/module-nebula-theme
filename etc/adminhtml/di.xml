@@ -486,4 +486,17 @@
         <!-- AvS_ScopeHint's own popover, when that module is installed (a sequence entry in module.xml keeps this after it) -->
         <plugin name="avs_scopehint_plugin_inject_popover" disabled="true"/>
     </type>
+    <type name="Nebula\Theme\Model\Product\FormTabs\ModifierFieldsetSource">
+        <arguments>
+            <argument name="pool" xsi:type="object">Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\Pool</argument>
+        </arguments>
+    </type>
+    <type name="Nebula\Theme\Model\Product\FormTabs\UnrenderedFieldsets">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="xml" xsi:type="object">Nebula\Theme\Model\Product\FormTabs\XmlFieldsetSource</item>
+                <item name="modifier" xsi:type="object">Nebula\Theme\Model\Product\FormTabs\ModifierFieldsetSource</item>
+            </argument>
+        </arguments>
+    </type>
 </config>

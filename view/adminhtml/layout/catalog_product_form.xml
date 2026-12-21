@@ -3,6 +3,10 @@
         xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/layout_generic.xsd">
     <referenceContainer name="content">
         <referenceBlock name="product_form" remove="true"/>
+        <block class="Nebula\Theme\Block\Adminhtml\Product\UnrenderedTabsNotice"
+               name="nebula.catalog.product.unrendered_tabs"
+               template="Nebula_Theme::product/unrendered-tabs-notice.phtml"
+               before="nebula.catalog_product_edit"/>
         <block class="Nebula\Form\Block\EavForm"
                name="nebula.catalog_product_edit"
                after="-">

@@ -2,6 +2,8 @@
 "After saving you will be logged out; log in again with your new password.","Na het opslaan word je uitgelogd; log daarna opnieuw in met je nieuwe wachtwoord."
 "Your password has been changed. Log in with your new password.","Je wachtwoord is gewijzigd. Log in met je nieuwe wachtwoord."
 "The shipment option only works with carriers that read the shipment flag, such as the Free Shipping method. Flat rate ignores it.","De optie voor de zending werkt alleen met vervoerders die de zendingsvlag lezen, zoals de methode Gratis verzending. Vast tarief negeert dit."
+"Not shown by Nebula:","Niet getoond door Nebula:"
+"These product form tabs come from other modules. Their fields are not part of this form.","Deze producttabs komen van andere modules. Hun velden maken geen deel uit van dit formulier."
 "Merchant","Winkelier"
 "Operations","Operaties"
 "Sales and service","Verkoop en service"
