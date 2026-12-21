@@ -203,8 +203,11 @@ $routeFields = $block->getHiddenInputs();
                     <?php // Same tab strip as the other EAV shells: one .nebula-tab component,
           // so a product edit page cannot show two different tab looks.?>
                     <nav class="nebula-tabs" aria-label="Additional Attribute Groups">
+                        <?php $groupCodes = array_keys($remainingGroups); ?>
                         <?php foreach (array_values($remainingGroups) as $i => $group) : ?>
-                            <button type="button" @click="activeAttrTab = <?= (int) $i ?>"
+                            <button type="button" id="nebula-attr-groups-global-tab-<?= (int) $i ?>-button"
+                                    data-nebula-section="<?= $escaper->escapeHtmlAttr((string) $groupCodes[$i]) ?>"
+                                    @click="activeAttrTab = <?= (int) $i ?>"
                                     :class="activeAttrTab === <?= (int) $i ?> ? 'is-active' : ''"
                                     class="nebula-tab">
                                 <?= $escaper->escapeHtml($block->translate((string) $group['label'])) ?>
@@ -213,7 +216,9 @@ $routeFields = $block->getHiddenInputs();
                     </nav>
                     <div class="mt-4">
                         <?php foreach (array_values($remainingGroups) as $i => $group) : ?>
-                        <div x-show="activeAttrTab === <?= (int) $i ?>">
+                        <div id="nebula-attr-groups-global-tab-<?= (int) $i ?>-panel" data-nebula-tab-panel="<?= (int) $i ?>"
+                             data-nebula-section="<?= $escaper->escapeHtmlAttr((string) $groupCodes[$i]) ?>"
+                             x-show="activeAttrTab === <?= (int) $i ?>">
                             <div class="nebula-panel-plain">
                                 <div class="nebula-form-fields px-6 py-4">
                                     <?php foreach ($group['attributes'] as $attribute) : ?>
