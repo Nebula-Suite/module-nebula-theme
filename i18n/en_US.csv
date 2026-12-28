@@ -652,3 +652,5 @@ Generate,Generate
 "The shipment option only works with carriers that read the shipment flag, such as the Free Shipping method. Flat rate ignores it.","The shipment option only works with carriers that read the shipment flag, such as the Free Shipping method. Flat rate ignores it."
 "Not shown by Nebula:","Not shown by Nebula:"
 "These product form tabs come from other modules. Their fields are not part of this form.","These product form tabs come from other modules. Their fields are not part of this form."
+"New customers in %1 days","New customers in %1 days"
+"Compared with the %1 days before that.","Compared with the %1 days before that."
