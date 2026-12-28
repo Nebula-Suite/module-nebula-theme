@@ -337,7 +337,7 @@ $editorConfig = json_encode([
 
         <!-- Right panel: Unassigned Attributes -->
         <div>
-            <div class="sticky top-4">
+            <div class="sticky top-[calc(var(--nebula-topbar-height,0px)+var(--nebula-actions-height,0px)+1rem)]">
                 <h2 class="nebula-modal__title mb-2"><?= $escaper->escapeHtml((string) __('Unassigned Attributes')) ?></h2>
                 <div class="nebula-panel-plain overflow-hidden">
                     <!-- Search -->

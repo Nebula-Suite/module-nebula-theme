@@ -23,7 +23,7 @@ $block->setData('_sidebar_rendered', true);
 <div class="flex flex-col lg:flex-row gap-6 w-full">
     <!-- Sticky Sidebar (1/4 width) -->
     <div class="w-full lg:w-1/4 flex-shrink-0">
-        <div class="lg:sticky lg:top-16 lg:max-h-[calc(100vh-5rem)] overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-sm p-4">
+        <div class="lg:sticky lg:top-[calc(var(--nebula-topbar-height,0px)+4rem)] lg:max-h-[calc(100vh-5rem-var(--nebula-topbar-height,0px))] overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-sm p-4">
             <?php if ($sidebarHtml) : ?>
                 <?= /* @noEscape */ $sidebarHtml ?>
             <?php else : ?>
