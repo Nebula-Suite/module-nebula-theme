@@ -99,6 +99,16 @@ class DownloadableLinksTest extends TestCase
         self::assertFalse($links[1]['use_default_price']);
     }
 
+    public function testALinkPriceKeepsEverySignificantDigit(): void
+    {
+        $links = $this->viewModel()->getLinks($this->product(0, [
+            $this->link(['price' => '12.345600']),
+            $this->link(['price' => null]),
+        ]));
+
+        self::assertSame(['12.3456', '0.00'], array_column($links, 'price'));
+    }
+
     public function testPriceIsFormattedWithTwoDecimalsAndStoredValuesPassThrough(): void
     {
         $product = $this->product(0, [$this->link([
