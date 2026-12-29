@@ -68,6 +68,7 @@
                 <item name="crosssell_products" xsi:type="string">Nebula\Theme\ViewModel\RelatedProducts</item>
                 <item name="grouped_products" xsi:type="string">Nebula\Theme\ViewModel\GroupedProducts</item>
                 <item name="seo_preview" xsi:type="string">Nebula\Theme\ViewModel\SeoPreview</item>
+                <item name="special_price" xsi:type="string">Nebula\Theme\ViewModel\SpecialPrice</item>
                 <item name="stock_fields" xsi:type="string">Nebula\Theme\ViewModel\StockFields</item>
                 <item name="tier_prices" xsi:type="string">Nebula\Theme\ViewModel\TierPrices</item>
                 <item name="website_checkboxes" xsi:type="string">Nebula\Theme\ViewModel\WebsiteCheckboxes</item>

@@ -5,19 +5,53 @@ declare(strict_types=1);
 use Nebula\Form\Model\Field\PriceValue;
 
 /** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Nebula\Theme\ViewModel\SpecialPrice $viewModel */
 
 $entity = $block->getData('entity');
+$viewModel = $block->getData('view_model');
+$formBlock = $block->getData('form_block');
 $specialPrice = $entity ? $entity->getData('special_price') : null;
-$fromDate = $entity ? $entity->getData('special_from_date') : null;
-$toDate = $entity ? $entity->getData('special_to_date') : null;
+$fromDate = $viewModel->dateValue($entity ? $entity->getData('special_from_date') : null);
+$toDate = $viewModel->dateValue($entity ? $entity->getData('special_to_date') : null);
 $hasSpecialPrice = $specialPrice !== null && $specialPrice !== '';
+
+$inherits = static fn (string $code): ?bool => $formBlock instanceof \Nebula\Form\Block\EavForm
+    ? $viewModel->inheritsDefault($formBlock, $code)
+    : null;
+$scopeAttr = static function (string $code) use ($inherits, $escaper): string {
+    $value = $inherits($code);
+    if ($value === null) {
+        return '';
+    }
+    $config = (string) json_encode(['fieldName' => 'use_default[' . $code . ']', 'value' => $value], JSON_UNESCAPED_SLASHES);
+
+    return ' x-data="nebulaField_checkbox(' . $escaper->escapeHtmlAttr($config) . ')"'
+        . ($code === 'special_price' ? ' @nebula-special-price-toggle.window="[value, otherUseDefault] = [otherUseDefault, value]"' : '');
+};
+$inertAttr = static fn (string $code): string => $inherits($code) === null
+    ? ''
+    : ' x-effect="$el.inert = value" :class="value && \'opacity-60\'"';
+$useDefault = static function (string $code, string $label) use ($inherits, $escaper): string {
+    if ($inherits($code) === null) {
+        return '';
+    }
+    $text = (string) __('Use Default Value');
+
+    return '<label class="nebula-inline-control mt-2">'
+        . '<input type="checkbox" x-model="value" class="nebula-checkbox" aria-label="'
+        . $escaper->escapeHtmlAttr($text . ': ' . $label) . '">'
+        . '<span class="nebula-inline-control__label">' . $escaper->escapeHtml($text) . '</span></label>';
+};
 
 ?>
 
-<div x-data="{ enabled: <?= $hasSpecialPrice ? 'true' : 'false' ?> }" class="nebula-divider-t w-full pt-4 mt-4">
+<?php /* The price box has one state for on and one for off, so switching off and on again keeps the default. */ ?>
+<div x-data="{ enabled: <?= $hasSpecialPrice ? 'true' : 'false' ?>, otherUseDefault: false }" class="nebula-divider-t w-full pt-4 mt-4">
     <div class="flex items-center gap-3 mb-4">
         <input type="checkbox"
                x-model="enabled"
+               @change="$dispatch('nebula-special-price-toggle')"
                id="enable_special_price"
                class="nebula-checkbox">
         <label for="enable_special_price" class="nebula-inline-control__label">
@@ -26,37 +60,46 @@ $hasSpecialPrice = $specialPrice !== null && $specialPrice !== '';
     </div>
 
     <div x-show="enabled" x-collapse class="grid grid-cols-3 gap-4">
-        <div>
-            <label for="nebula-eav-special_price" class="nebula-form-row__label mb-1 block">
-                <?= $escaper->escapeHtml((string) __('Special Price')) ?>
-            </label>
-            <input type="number"
-                   id="nebula-eav-special_price"
-                   name="product[special_price]"
-                   step="0.01"
-                   min="0"
-                   value="<?= $escaper->escapeHtmlAttr(PriceValue::format($specialPrice)) ?>"
-                   class="nebula-control">
+        <div<?= /* @noEscape */ $scopeAttr('special_price') ?>>
+            <div<?= /* @noEscape */ $inertAttr('special_price') ?>>
+                <label for="nebula-eav-special_price" class="nebula-form-row__label mb-1 block">
+                    <?= $escaper->escapeHtml((string) __('Special Price')) ?>
+                </label>
+                <input type="number"
+                       id="nebula-eav-special_price"
+                       name="product[special_price]"
+                       step="0.01"
+                       min="0"
+                       value="<?= $escaper->escapeHtmlAttr(PriceValue::format($specialPrice)) ?>"
+                       class="nebula-control">
+            </div>
+            <?= /* @noEscape */ $useDefault('special_price', (string) __('Special Price')) ?>
         </div>
-        <div>
-            <label for="nebula-eav-special_from_date" class="nebula-form-row__label mb-1 block">
-                <?= $escaper->escapeHtml((string) __('From')) ?>
-            </label>
-            <input type="date"
-                   id="nebula-eav-special_from_date"
-                   name="product[special_from_date]"
-                   value="<?= $escaper->escapeHtmlAttr((string) ($fromDate ?? '')) ?>"
-                   class="nebula-control">
+        <div<?= /* @noEscape */ $scopeAttr('special_from_date') ?>>
+            <div<?= /* @noEscape */ $inertAttr('special_from_date') ?>>
+                <label for="nebula-eav-special_from_date" class="nebula-form-row__label mb-1 block">
+                    <?= $escaper->escapeHtml((string) __('From')) ?>
+                </label>
+                <input type="date"
+                       id="nebula-eav-special_from_date"
+                       name="product[special_from_date]"
+                       value="<?= $escaper->escapeHtmlAttr($fromDate) ?>"
+                       class="nebula-control">
+            </div>
+            <?= /* @noEscape */ $useDefault('special_from_date', (string) __('From')) ?>
         </div>
-        <div>
-            <label for="nebula-eav-special_to_date" class="nebula-form-row__label mb-1 block">
-                <?= $escaper->escapeHtml((string) __('To')) ?>
-            </label>
-            <input type="date"
-                   id="nebula-eav-special_to_date"
-                   name="product[special_to_date]"
-                   value="<?= $escaper->escapeHtmlAttr((string) ($toDate ?? '')) ?>"
-                   class="nebula-control">
+        <div<?= /* @noEscape */ $scopeAttr('special_to_date') ?>>
+            <div<?= /* @noEscape */ $inertAttr('special_to_date') ?>>
+                <label for="nebula-eav-special_to_date" class="nebula-form-row__label mb-1 block">
+                    <?= $escaper->escapeHtml((string) __('To')) ?>
+                </label>
+                <input type="date"
+                       id="nebula-eav-special_to_date"
+                       name="product[special_to_date]"
+                       value="<?= $escaper->escapeHtmlAttr($toDate) ?>"
+                       class="nebula-control">
+            </div>
+            <?= /* @noEscape */ $useDefault('special_to_date', (string) __('To')) ?>
         </div>
     </div>
 
