@@ -653,3 +653,5 @@ Generate,Generate
 "These product form tabs come from other modules. Their fields are not part of this form.","These product form tabs come from other modules. Their fields are not part of this form."
 "New customers in %1 days","New customers in %1 days"
 "Compared with the %1 days before that.","Compared with the %1 days before that."
+"Deleted store views","Deleted store views"
+"The store view does not exist.","The store view does not exist."

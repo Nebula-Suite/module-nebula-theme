@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Model\Dashboard;
 
-use Magento\Sales\Model\ResourceModel\Order\CollectionFactory as OrderCollectionFactory;
+use Magento\Framework\App\ResourceConnection;
 use Nebula\Theme\Model\Dashboard\Service\MoneyFormatter;
 use Nebula\Theme\Model\Dashboard\Service\OrderStatePolicy;
 use Nebula\Theme\Model\Dashboard\Service\PeriodResolver;
@@ -20,7 +20,7 @@ class KpiCardsProvider
     public const METRIC_TOTALS = 'totals';
 
     public function __construct(
-        private readonly OrderCollectionFactory $orderCollectionFactory,
+        private readonly ResourceConnection $resourceConnection,
         private readonly StoreScope $storeScope,
         private readonly OrderStatePolicy $orderStatePolicy,
         private readonly PeriodResolver $periodResolver,
@@ -33,22 +33,25 @@ class KpiCardsProvider
      *
      * @param string $metric METRIC_SALES or METRIC_TOTALS.
      * @param int $periodDays The totals window in days.
-     * @param int|string $storeId A store view id, or empty for every store view.
+     * @param int|string|array<int|string>|null $storeIds Null for every store view, one id or a list.
      * @return array<string, mixed>
      */
-    public function getData(string $metric = self::METRIC_SALES, int $periodDays = 30, int|string $storeId = ''): array
-    {
+    public function getData(
+        string $metric = self::METRIC_SALES,
+        int $periodDays = 30,
+        int|string|array|null $storeIds = null
+    ): array {
         $metric = $metric === self::METRIC_TOTALS ? self::METRIC_TOTALS : self::METRIC_SALES;
 
         $data = [
             'metric' => $metric,
-            'currency_code' => $this->moneyFormatter->currencyCode($storeId),
+            'currency_code' => $this->moneyFormatter->currencyCode($storeIds),
             'period_days' => $periodDays,
             'last_updated' => gmdate('c'),
         ];
 
         if ($metric === self::METRIC_TOTALS) {
-            $period = $this->getTotals($this->periodResolver->lastDays($periodDays)->fromUtc, null, $storeId);
+            $period = $this->getTotals($this->periodResolver->lastDays($periodDays, $storeIds)->fromUtc, $storeIds);
             $data['totals_cards'] = [
                 'revenue' => round($period['revenue'], 2),
                 'tax' => round($period['tax'], 2),
@@ -59,7 +62,7 @@ class KpiCardsProvider
             return $data;
         }
 
-        $lifetime = $this->getTotals(null, null, $storeId);
+        $lifetime = $this->getTotals(null, $storeIds);
         $averageOrder = $lifetime['orders'] > 0
             ? ($lifetime['revenue'] / $lifetime['orders'])
             : 0.0;
@@ -72,51 +75,39 @@ class KpiCardsProvider
     }
 
     /**
+     * @param string|null $fromUtc Null for the whole order history.
+     * @param int|string|array<int|string>|null $storeIds
      * @return array{revenue: float, orders: int, tax: float, shipping: float, quantity: float}
      */
-    private function getTotals(?string $fromUtc, ?string $toUtc, int|string $storeId): array
+    private function getTotals(?string $fromUtc, int|string|array|null $storeIds): array
     {
-        $collection = $this->orderCollectionFactory->create();
-        $this->storeScope->filterCollection($collection, $storeId);
+        $connection = $this->resourceConnection->getConnection();
+        $sum = fn (string $column): \Zend_Db_Expr => new \Zend_Db_Expr(
+            'SUM(' . $this->moneyFormatter->amountExpression($column, 'o', $storeIds) . ')'
+        );
 
-        $collection->addFieldToSelect([
-            'entity_id',
-            'base_grand_total',
-            'base_tax_amount',
-            'base_shipping_amount',
-            'total_qty_ordered',
-            'created_at',
+        $select = $connection->select();
+        $select->from(['o' => $this->resourceConnection->getTableName('sales_order')], [
+            'revenue' => $sum('o.base_grand_total'),
+            'orders' => new \Zend_Db_Expr('COUNT(*)'),
+            'tax' => $sum('o.base_tax_amount'),
+            'shipping' => $sum('o.base_shipping_amount'),
+            'quantity' => new \Zend_Db_Expr('SUM(o.total_qty_ordered)'),
         ]);
-        $this->orderStatePolicy->filterCollection($collection);
-
-        if ($fromUtc !== null && $fromUtc !== '') {
-            $collection->addFieldToFilter('created_at', ['gteq' => $fromUtc]);
+        $this->orderStatePolicy->filterSelect($select, 'o');
+        $this->storeScope->filterSelect($select, 'o.store_id', $storeIds);
+        if ($fromUtc !== null) {
+            $select->where('o.created_at >= ?', $fromUtc);
         }
 
-        if ($toUtc !== null && $toUtc !== '') {
-            $collection->addFieldToFilter('created_at', ['lt' => $toUtc]);
-        }
-
-        $revenue = 0.0;
-        $orders = 0;
-        $tax = 0.0;
-        $shipping = 0.0;
-        $quantity = 0.0;
-
-        foreach ($collection as $order) {
-            $orders++;
-            $revenue += (float) $order->getData('base_grand_total');
-            $tax += (float) $order->getData('base_tax_amount');
-            $shipping += (float) $order->getData('base_shipping_amount');
-            $quantity += (float) $order->getData('total_qty_ordered');
-        }
+        $row = $connection->fetchRow($select) ?: [];
 
         return [
-            'revenue' => $revenue,
-            'orders' => $orders,
-            'tax' => $tax,
-            'shipping' => $shipping,
-            'quantity' => $quantity,
+            'revenue' => (float) ($row['revenue'] ?? 0.0),
+            'orders' => (int) ($row['orders'] ?? 0),
+            'tax' => (float) ($row['tax'] ?? 0.0),
+            'shipping' => (float) ($row['shipping'] ?? 0.0),
+            'quantity' => (float) ($row['quantity'] ?? 0.0),
         ];
     }
 }

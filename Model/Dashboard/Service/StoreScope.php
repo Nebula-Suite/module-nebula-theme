@@ -6,52 +6,81 @@ namespace Nebula\Theme\Model\Dashboard\Service;
 
 use Magento\Framework\Data\Collection\AbstractDb;
 use Magento\Framework\DB\Select;
+use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Store\Model\StoreManagerInterface;
 
 /**
- * The store filter every dashboard provider shares: '' is every store view, and 0 is the admin
- * store, which is never a filter either. Ids are not checked for existence, that is up to the caller.
+ * The store filter every dashboard provider shares.
+ *
+ * A scope is null for every store view, one store view id, or a list of them. '' and 0 also mean
+ * every store view. An empty list, such as a website without store views, matches nothing.
  */
 class StoreScope
 {
-    /**
-     * The store view id to filter on, or null for every store view.
-     *
-     * @param int|string $storeId A store view id, or '' for every store view.
-     * @return int|null
-     */
-    public function storeId(int|string $storeId): ?int
+    /** Matches no row: store ids are unsigned, and a deleted store leaves NULL. */
+    private const NO_STORE = -1;
+
+    public function __construct(private readonly StoreManagerInterface $storeManager)
     {
-        return $storeId !== '' && (int) $storeId > 0 ? (int) $storeId : null;
     }
 
     /**
-     * Restrict a select to one store view, or leave it alone when unscoped.
+     * The store view ids to filter on, or null for every store view.
+     *
+     * @param int|string|array<int|string>|null $storeIds
+     * @return list<int>|null
+     * @throws NoSuchEntityException When an id is not a store view of this shop.
+     */
+    public function storeIds(int|string|array|null $storeIds): ?array
+    {
+        if (in_array($storeIds, [null, '', 0, '0'], true)) {
+            return null;
+        }
+
+        $known = $this->storeManager->getStores();
+        $ids = [];
+        foreach ((array) $storeIds as $id) {
+            // A cast would turn "2abc" into store 2 and "abc" into every store view.
+            $valid = filter_var($id, FILTER_VALIDATE_INT);
+            if ($valid === false || !isset($known[$valid])) {
+                throw new NoSuchEntityException(__('The store view does not exist.'));
+            }
+            $ids[$valid] = $valid;
+        }
+
+        return array_values($ids);
+    }
+
+    /**
+     * Restrict a select to the scope, or leave it alone for every store view.
      *
      * @param Select $select
      * @param string $column Qualified column, such as `o.store_id`.
-     * @param int|string $storeId
+     * @param int|string|array<int|string>|null $storeIds
      * @return void
+     * @throws NoSuchEntityException
      */
-    public function filterSelect(Select $select, string $column, int|string $storeId): void
+    public function filterSelect(Select $select, string $column, int|string|array|null $storeIds): void
     {
-        $id = $this->storeId($storeId);
-        if ($id !== null) {
-            $select->where($column . ' = ?', $id);
+        $ids = $this->storeIds($storeIds);
+        if ($ids !== null) {
+            $select->where($column . ' IN (?)', $ids ?: [self::NO_STORE]);
         }
     }
 
     /**
-     * Restrict a collection's `store_id` to one store view, or leave it alone when unscoped.
+     * Restrict a collection's `store_id` to the scope, or leave it alone for every store view.
      *
      * @param AbstractDb $collection
-     * @param int|string $storeId
+     * @param int|string|array<int|string>|null $storeIds
      * @return void
+     * @throws NoSuchEntityException
      */
-    public function filterCollection(AbstractDb $collection, int|string $storeId): void
+    public function filterCollection(AbstractDb $collection, int|string|array|null $storeIds): void
     {
-        $id = $this->storeId($storeId);
-        if ($id !== null) {
-            $collection->addFieldToFilter('store_id', $id);
+        $ids = $this->storeIds($storeIds);
+        if ($ids !== null) {
+            $collection->addFieldToFilter('store_id', ['in' => $ids ?: [self::NO_STORE]]);
         }
     }
 }

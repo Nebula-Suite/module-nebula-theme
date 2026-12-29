@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Nebula\Theme\Model\Dashboard\Service;
 
 /**
- * A run of whole store-local days, with its bounds in UTC for querying `created_at` columns.
+ * A run of store-local days, with its bounds in UTC for querying `created_at` columns.
  */
 class Period
 {
@@ -14,12 +14,14 @@ class Period
      * @param \DateTimeImmutable $fromLocal Store-local midnight of the first day.
      * @param string $fromUtc Inclusive lower bound, `Y-m-d H:i:s` UTC.
      * @param string|null $toUtc Exclusive upper bound, or null for up to now.
+     * @param \DateTimeImmutable|null $nowLocal The moment a period up to now was resolved at.
      */
     public function __construct(
         public readonly int $days,
         public readonly \DateTimeImmutable $fromLocal,
         public readonly string $fromUtc,
         public readonly ?string $toUtc = null,
+        public readonly ?\DateTimeImmutable $nowLocal = null,
     ) {
     }
 

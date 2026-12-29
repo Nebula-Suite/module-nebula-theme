@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Test\Unit\Model\Dashboard;
 
-use Magento\Framework\App\ResourceConnection;
-use Magento\Framework\DB\Adapter\AdapterInterface;
-use Magento\Framework\DB\Select;
-use Magento\Framework\Stdlib\DateTime\TimezoneInterface;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Nebula\Theme\Model\Dashboard\BestsellersStatsProvider;
 
@@ -30,20 +25,12 @@ class BestsellersStatsProviderTest extends TestCase
 {
     use WidgetDataServices;
 
-    /** @var list<string> */
-    private array $wheres = [];
-
-    /** @var list<mixed> */
-    private array $limits = [];
-
-    private string $modified = '';
-
     public function testCancelledOrdersAndConfigurableParentsAreBothExcluded(): void
     {
         $this->provider()->getData();
 
-        $this->assertContains('so.state <> ?', $this->wheres, 'cancelled orders are counted');
-        $this->assertContains('soi.parent_item_id IS NULL', $this->wheres, 'configurables double-count');
+        $this->assertStringContainsString("so.state <> 'canceled'", $this->queries[0], 'cancelled orders are counted');
+        $this->assertStringContainsString('soi.parent_item_id IS NULL', $this->queries[0], 'configurables double-count');
     }
 
     /**
@@ -55,16 +42,16 @@ class BestsellersStatsProviderTest extends TestCase
     {
         $this->provider()->getData();
 
-        $this->assertSame(2, $this->timesFiltered('so.state <> ?'));
+        $this->assertSame(2, $this->timesFiltered("so.state <> 'canceled'"));
         $this->assertSame(2, $this->timesFiltered('soi.parent_item_id IS NULL'));
-        $this->assertSame(2, $this->timesFiltered('so.created_at >= ?'));
+        $this->assertSame(2, $this->timesFiltered("so.created_at >= '2026-07-16 00:00:00'"));
     }
 
     public function testAStoreScopedWidgetFiltersBothQueriesOnThatStore(): void
     {
         $this->provider()->getData(8, 30, 2);
 
-        $this->assertSame(2, $this->timesFiltered('so.store_id = ?'), 'rows and summary must agree on scope');
+        $this->assertSame(2, $this->timesFiltered('so.store_id IN (2)'), 'rows and summary must agree on scope');
     }
 
     /**
@@ -74,17 +61,17 @@ class BestsellersStatsProviderTest extends TestCase
     public function testAnUnscopedWidgetAndStoreZeroAddNoStoreClause(): void
     {
         $this->provider()->getData(8, 30, '');
-        $this->assertSame(0, $this->timesFiltered('so.store_id = ?'));
+        $this->assertSame(0, $this->timesFiltered('so.store_id'));
 
         $this->provider()->getData(8, 30, 0);
-        $this->assertSame(0, $this->timesFiltered('so.store_id = ?'));
+        $this->assertSame(0, $this->timesFiltered('so.store_id'));
     }
 
     public function testTheWindowIncludesTodaySoThirtyDaysMeansThirty(): void
     {
         $this->provider()->getData(periodDays: 30);
 
-        $this->assertSame('2026-06-10 00:00:00', $this->modified);
+        $this->assertSame(2, $this->timesFiltered("so.created_at >= '2026-07-16 00:00:00'"));
     }
 
     /**
@@ -125,9 +112,20 @@ class BestsellersStatsProviderTest extends TestCase
         $this->assertSame(3.1, $data['summary']['avg_units_per_order']);
     }
 
+    /**
+     * A row total covers the ordered quantity, so half a cancelled row is half its revenue.
+     */
+    public function testRevenueLeavesOutTheCancelledPartOfARow(): void
+    {
+        $this->provider()->getData();
+
+        $left = '(soi.qty_ordered - COALESCE(soi.qty_canceled, 0)) / NULLIF(soi.qty_ordered, 0)';
+        $this->assertSame(2, $this->timesFiltered($left), 'rows and summary');
+    }
+
     private function timesFiltered(string $needle): int
     {
-        return count(array_filter($this->wheres, static fn (string $w): bool => $w === $needle));
+        return count(array_filter($this->queries, static fn (string $q): bool => str_contains($q, $needle)));
     }
 
     /**
@@ -136,73 +134,12 @@ class BestsellersStatsProviderTest extends TestCase
      */
     private function provider(array $rows = [], ?array $summary = null, string $currency = 'USD'): BestsellersStatsProvider
     {
-        $this->wheres = [];
-        $this->limits = [];
-        $this->modified = '';
-
-        $connection = $this->createStub(AdapterInterface::class);
-        $connection->method('select')->willReturnCallback(fn (): Select => $this->select());
-        $connection->method('fetchAll')->willReturn($rows);
-        $connection->method('fetchRow')->willReturn($summary ?? ['total_units' => '0', 'orders' => '0']);
-
-        $resource = $this->createStub(ResourceConnection::class);
-        $resource->method('getConnection')->willReturn($connection);
-        $resource->method('getTableName')->willReturnArgument(0);
-
         return new BestsellersStatsProvider(
-            $resource,
+            $this->database($rows, [$summary ?? ['total_units' => '0', 'orders' => '0']]),
             $this->storeScope(),
             $this->orderStatePolicy(),
-            $this->periodResolver($this->timezone()),
+            $this->periodResolver(),
             $this->moneyFormatter($currency)
         );
-    }
-
-    /**
-     * The date the window is measured back from is fixed, so the local window start is observed
-     * as a date rather than as one that changes with the clock.
-     */
-    private function timezone(): TimezoneInterface
-    {
-        $timezone = $this->createStub(TimezoneInterface::class);
-        $timezone->method('date')->willReturnCallback(
-            static fn (): \DateTime => new \DateTime('2026-07-09 15:30:00', new \DateTimeZone('UTC'))
-        );
-        $timezone->method('convertConfigTimeToUtc')->willReturnCallback(
-            function (string $date): string {
-                $this->modified = $date;
-
-                return '2026-06-09 22:00:00';
-            }
-        );
-
-        return $timezone;
-    }
-
-    /**
-     * A fresh fluent recorder per select(), because the row query and the summary query have to be
-     * distinguishable: one shared mock would let a test that asserts on both pass when only one
-     * was built.
-     *
-     * @return Select&MockObject
-     */
-    private function select(): Select
-    {
-        $select = $this->createMock(Select::class);
-        foreach (['from', 'joinInner', 'group', 'having', 'order'] as $method) {
-            $select->method($method)->willReturnSelf();
-        }
-        $select->method('where')->willReturnCallback(function (mixed $cond) use ($select): Select {
-            $this->wheres[] = (string) $cond;
-
-            return $select;
-        });
-        $select->method('limit')->willReturnCallback(function (mixed $count) use ($select): Select {
-            $this->limits[] = $count;
-
-            return $select;
-        });
-
-        return $select;
     }
 }

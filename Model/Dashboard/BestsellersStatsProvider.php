@@ -24,19 +24,24 @@ class BestsellersStatsProvider
     /**
      * @param int $limit
      * @param int $periodDays
-     * @param int|string $storeId A store view id, or '' for every store view.
+     * @param int|string|array<int|string>|null $storeIds Null for every store view, one id or a list.
      * @return array<string, mixed>
      */
-    public function getData(int $limit = 8, int $periodDays = 30, int|string $storeId = ''): array
+    public function getData(int $limit = 8, int $periodDays = 30, int|string|array|null $storeIds = null): array
     {
-        $fromUtc = $this->periodResolver->lastDays($periodDays)->fromUtc;
+        $fromUtc = $this->periodResolver->lastDays($periodDays, $storeIds)->fromUtc;
 
         $connection = $this->resourceConnection->getConnection();
         $orderTable = $this->resourceConnection->getTableName('sales_order');
         $orderItemTable = $this->resourceConnection->getTableName('sales_order_item');
 
         $qtyExpr = new \Zend_Db_Expr('SUM(COALESCE(soi.qty_ordered, 0) - COALESCE(soi.qty_canceled, 0))');
-        $revenueExpr = new \Zend_Db_Expr('SUM(COALESCE(soi.base_row_total_incl_tax, soi.base_row_total, 0))');
+        // A row total covers the ordered quantity, so a partly cancelled row counts for what is left.
+        $rowRevenue = 'COALESCE(soi.base_row_total_incl_tax, soi.base_row_total, 0)'
+            . ' * COALESCE((soi.qty_ordered - COALESCE(soi.qty_canceled, 0)) / NULLIF(soi.qty_ordered, 0), 0)';
+        $revenueExpr = new \Zend_Db_Expr(
+            'SUM(' . $this->moneyFormatter->amountExpression($rowRevenue, 'so', $storeIds) . ')'
+        );
 
         // Assigned before it is built, not `$connection->select()->from(...)`. `select()` answers a
         // Magento\Framework\DB\Select, but `from()` and the rest are inherited from Zend_Db_Select
@@ -63,10 +68,10 @@ class BestsellersStatsProvider
             ->order($qtyExpr . ' DESC')
             ->limit($limit);
 
-        // '' is every store view. Both selects get the clause, so the ranked rows cannot report a
-        // scoped period against an unscoped summary.
+        // Both selects get the clause, so the ranked rows cannot report a scoped period against an
+        // unscoped summary.
         $this->orderStatePolicy->filterSelect($rowsSelect, 'so');
-        $this->storeScope->filterSelect($rowsSelect, 'so.store_id', $storeId);
+        $this->storeScope->filterSelect($rowsSelect, 'so.store_id', $storeIds);
 
         $summarySelect = $connection->select();
         $summarySelect
@@ -84,14 +89,14 @@ class BestsellersStatsProvider
             ->where('soi.parent_item_id IS NULL');
 
         $this->orderStatePolicy->filterSelect($summarySelect, 'so');
-        $this->storeScope->filterSelect($summarySelect, 'so.store_id', $storeId);
+        $this->storeScope->filterSelect($summarySelect, 'so.store_id', $storeIds);
 
         $rows = $this->normalizeRows($connection->fetchAll($rowsSelect));
         $summaryRow = $connection->fetchRow($summarySelect) ?: [];
 
         $totalUnits = (float) ($summaryRow['total_units'] ?? 0.0);
         $orderCount = (int) ($summaryRow['orders'] ?? 0);
-        $currencyCode = $this->moneyFormatter->currencyCode($storeId);
+        $currencyCode = $this->moneyFormatter->currencyCode($storeIds);
 
         return [
             'limit' => $limit,
