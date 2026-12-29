@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Nebula\Theme\Block\OrderView $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->canEditOrder()) : ?>
+    <button type="button"
+            class="nebula-btn nebula-btn-ghost"
+            @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Edit Order')) ?>', message: '<?= $escaper->escapeJs($block->getEditMessage()) ?>', confirmText: '<?= $escaper->escapeJs((string) __('Ok')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Cancel')) ?>' })) { window.location.assign('<?= $escaper->escapeJs($block->getEditUrl()) ?>'); } })()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+        </svg>
+        <?= $escaper->escapeHtml(__('Edit')) ?>
+    </button>
+<?php endif; ?>

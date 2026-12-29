@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Model\DataProvider;
 
+use Magento\Framework\App\Request\DataPersistorInterface;
 use Magento\SalesRule\Model\ResourceModel\Rule as RuleResource;
 use Magento\SalesRule\Model\RuleFactory;
 use Nebula\Component\Api\V1\DataProviderInterface;
 
 class SalesRuleProvider implements DataProviderInterface
 {
+    private const PERSISTOR_KEY = 'sale_rule';
+
     public function __construct(
         private readonly RuleFactory $ruleFactory,
-        private readonly RuleResource $ruleResource
+        private readonly RuleResource $ruleResource,
+        private readonly DataPersistorInterface $dataPersistor
     ) {
     }
 
@@ -21,7 +25,7 @@ class SalesRuleProvider implements DataProviderInterface
         $entityId = $params['entityId'] ?? null;
 
         if ($entityId === null) {
-            return [];
+            return $this->consumePersistedInput();
         }
 
         // The ActiveRecord model (not the API DTO from RuleRepositoryInterface):
@@ -30,6 +34,8 @@ class SalesRuleProvider implements DataProviderInterface
         $rule = $this->ruleFactory->create()->load((int) $entityId);
 
         if (!$rule->getId()) {
+            $this->dataPersistor->clear(self::PERSISTOR_KEY);
+
             return [];
         }
 
@@ -57,7 +63,7 @@ class SalesRuleProvider implements DataProviderInterface
             $storeLabels[(int) $labelRow['store_id']] = (string) $labelRow['label'];
         }
 
-        return [
+        $data = [
             'rule_id' => $rule->getRuleId(),
             'name' => $rule->getName(),
             'description' => $rule->getDescription(),
@@ -84,5 +90,41 @@ class SalesRuleProvider implements DataProviderInterface
             'apply_to_shipping' => $rule->getApplyToShipping() ? '1' : '0',
             'store_labels' => $storeLabels,
         ];
+
+        return $this->overlayPersistedInput($data, (int) $entityId);
+    }
+
+    /**
+     * Lays the input a refused save of this rule left in the DataPersistor over the stored data, and clears it.
+     *
+     * Input parked for another rule is dropped so it cannot reach the next form.
+     *
+     * @param array<string, mixed> $data
+     * @param int $ruleId
+     * @return array<string, mixed>
+     */
+    private function overlayPersistedInput(array $data, int $ruleId): array
+    {
+        $persisted = $this->dataPersistor->get(self::PERSISTOR_KEY);
+        $this->dataPersistor->clear(self::PERSISTOR_KEY);
+
+        if (!is_array($persisted) || (int) ($persisted['rule_id'] ?? 0) !== $ruleId) {
+            return $data;
+        }
+
+        return array_merge($data, $persisted);
+    }
+
+    /**
+     * Returns the input a refused save left in the DataPersistor and clears it.
+     *
+     * @return array<string, mixed>
+     */
+    private function consumePersistedInput(): array
+    {
+        $persisted = $this->dataPersistor->get(self::PERSISTOR_KEY);
+        $this->dataPersistor->clear(self::PERSISTOR_KEY);
+
+        return is_array($persisted) ? $persisted : [];
     }
 }

@@ -1,0 +1,4 @@
+{
+    "id": "customer_note",
+    "template": "Nebula_Theme::customer/snippet/note.phtml"
+}

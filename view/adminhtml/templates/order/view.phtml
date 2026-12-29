@@ -40,7 +40,7 @@ $statusHistories = $order->getStatusHistoryCollection();
                     </svg>
                     <?= $escaper->escapeHtml(__('Back')) ?>
                 </a>
-                <?php if ($block->canSendEmail() || $block->canReorder() || $block->canInvoiceOrder() || $block->canShipOrder() || $block->canCreditmemoOrder() || $block->canCancelOrder() || $block->canHoldOrder() || $block->canUnholdOrder()) : ?>
+                <?php if ($block->canEditOrder() || $block->canSendEmail() || $block->canReorder() || $block->canInvoiceOrder() || $block->canShipOrder() || $block->canCreditmemoOrder() || $block->canCancelOrder() || $block->canHoldOrder() || $block->canUnholdOrder()) : ?>
                     <div class="nebula-toolbar-sep hidden sm:block"></div>
                 <?php endif; ?>
 

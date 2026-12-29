@@ -12,5 +12,15 @@
             "NEBULA_BNDL_OPT_CONTENT_OPT_ID_CAT_PRD_BNDL_OPT_OPT_ID": true,
             "NEBULA_BUNDLE_OPTION_CONTENT_STORE_ID_STORE_STORE_ID": true
         }
+    },
+    "nebula_customer_note": {
+        "column": {
+            "customer_id": true,
+            "note": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "NEBULA_CUSTOMER_NOTE_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true
+        }
     }
 }

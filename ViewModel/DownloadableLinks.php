@@ -17,6 +17,7 @@ use Magento\Framework\UrlInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\StoreManagerInterface;
+use Nebula\Form\Model\Field\PriceValue;
 
 /**
  * ViewModel for the `downloadable_links` snippet: the product's links and
@@ -99,7 +100,7 @@ class DownloadableLinks implements ArgumentInterface
             $row = [
                 'link_id' => (string) $link->getId(),
                 'title' => (string) $link->getTitle(),
-                'price' => number_format((float) $link->getPrice(), 2, '.', ''),
+                'price' => PriceValue::format($link->getPrice() ?: 0),
                 'number_of_downloads' => (int) $link->getNumberOfDownloads(),
                 'is_shareable' => (string) (int) $link->getIsShareable(),
                 'type' => (string) $link->getLinkType(),

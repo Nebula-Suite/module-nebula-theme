@@ -9,6 +9,7 @@ use Magento\Catalog\Model\ResourceModel\Eav\Attribute;
 use Magento\Catalog\Model\ResourceModel\Product\Attribute\CollectionFactory as AttributeCollectionFactory;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory as ProductCollectionFactory;
 use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
+use Nebula\Form\Model\Field\PriceValue;
 use Nebula\Theme\ViewModel\ProductThumbnailResolver;
 
 /**
@@ -71,7 +72,7 @@ class ConfigurableCandidates
                 'id' => (int) $product->getId(),
                 'sku' => (string) $product->getSku(),
                 'name' => (string) $product->getName(),
-                'price' => $this->decimal($product->getData('price'), 2),
+                'price' => PriceValue::format($product->getData('price')),
                 'qty' => $this->decimal($product->getData('qty')) ?: '0',
                 'weight' => $this->decimal($product->getData('weight')),
                 'status' => (int) $product->getData('status'),
@@ -108,15 +109,14 @@ class ConfigurableCandidates
 
     /**
      * @param mixed $value
-     * @param int|null $places
      * @return string
      */
-    private function decimal(mixed $value, ?int $places = null): string
+    private function decimal(mixed $value): string
     {
         if ($value === null || $value === '') {
             return '';
         }
 
-        return $places === null ? (string) (float) $value : number_format((float) $value, $places, '.', '');
+        return (string) (float) $value;
     }
 }

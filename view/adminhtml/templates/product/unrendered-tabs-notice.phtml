@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @var \Nebula\Theme\Block\Adminhtml\Product\UnrenderedTabsNotice $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+declare(strict_types=1);
+
+$fieldsets = $block->getFieldsets();
+if ($fieldsets === []) {
+    return;
+}
+?>
+<div class="nebula-alert nebula-alert-warning mb-6" role="status" data-nebula-unrendered-tabs>
+    <p>
+        <strong><?= $escaper->escapeHtml(__('Not shown by Nebula:')) ?></strong>
+        <?= $escaper->escapeHtml(implode(', ', array_map([$block, 'describe'], $fieldsets))) ?>
+    </p>
+    <p><?= $escaper->escapeHtml(__('These product form tabs come from other modules. Their fields are not part of this form.')) ?></p>
+</div>

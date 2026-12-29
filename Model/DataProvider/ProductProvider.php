@@ -7,11 +7,13 @@ namespace Nebula\Theme\Model\DataProvider;
 use Magento\Catalog\Helper\Image as ImageHelper;
 use Magento\Catalog\Model\Product\Attribute\Source\Status;
 use Magento\Catalog\Model\Product\Visibility;
+use Magento\Catalog\Model\ResourceModel\Product\Collection;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Eav\Model\Config as EavConfig;
 use Magento\Store\Model\Store;
 use Psr\Log\LoggerInterface;
 use Nebula\Component\Api\V1\GridDataProviderInterface;
+use Nebula\Theme\Api\V1\ProductGridFilterInterface;
 use Nebula\Grid\Model\DataProvider\GridRequestApplier;
 use Nebula\Theme\Model\OptionSource\CategoryPathOptions;
 use Nebula\Theme\Model\Product\CategoryNameMap;
@@ -49,6 +51,8 @@ class ProductProvider implements GridDataProviderInterface
      * @param \Nebula\Theme\Model\Product\CategoryNameMap $categoryNames
      * @param \Nebula\Theme\Model\OptionSource\CategoryPathOptions $categoryTree
      * @param \Psr\Log\LoggerInterface $logger
+     * @param ProductGridFilterInterface[] $filterHandlers Packages owning a filter field.
+     *        See ProductGridFilterInterface.
      */
     public function __construct(
         private readonly CollectionFactory $collectionFactory,
@@ -59,7 +63,8 @@ class ProductProvider implements GridDataProviderInterface
         private readonly GridRequestApplier $applier,
         private readonly CategoryNameMap $categoryNames,
         private readonly CategoryPathOptions $categoryTree,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly array $filterHandlers = []
     ) {
     }
 
@@ -140,6 +145,10 @@ class ProductProvider implements GridDataProviderInterface
 
         foreach ($filters as $field => $value) {
             if ($value === '' || $value === null) {
+                continue;
+            }
+
+            if ($this->applyHandledFilter($collection, $field, $value)) {
                 continue;
             }
 
@@ -232,6 +241,27 @@ class ProductProvider implements GridDataProviderInterface
                 'error' => true,
             ];
         }
+    }
+
+    /**
+     * Give the bound filter handlers first refusal on a filter field.
+     *
+     * @param \Magento\Catalog\Model\ResourceModel\Product\Collection $collection
+     * @param string $field
+     * @param mixed $value
+     * @return bool Whether a handler claimed the field.
+     */
+    private function applyHandledFilter(Collection $collection, string $field, mixed $value): bool
+    {
+        foreach ($this->filterHandlers as $handler) {
+            if ($handler->handlesFilter($field)) {
+                $handler->applyFilter($collection, $field, $value);
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

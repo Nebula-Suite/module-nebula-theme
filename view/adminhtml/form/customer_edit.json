@@ -98,6 +98,13 @@
               "type": "section",
               "label": "Newsletter",
               "renderer": "snippet.customer_newsletter"
+            },
+            {
+              "id": "note_section",
+              "type": "section",
+              "label": "Internal Note",
+              "open": true,
+              "renderer": "snippet.customer_note"
             }
           ]
         }

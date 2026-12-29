@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Validate VAT Number and its answer, for New Order and the order address page.
+ *
+ * An ancestor must provide the Alpine scope: createVatCheck() from vat-check.ts, plus the number
+ * as `vatId`.
+ *
+ * Data keys:
+ *   country   string    name of the Alpine property that holds the country code
+ *   store_id  int|null  store of the order, which core uses to pick the customer group
+ *
+ * @var \Magento\Backend\Block\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$country = (string) $block->getData('country');
+?>
+<button type="button" class="nebula-btn nebula-btn-ghost"
+        :disabled="vatBusy || !vatId || !<?= $escaper->escapeHtmlAttr($country) ?>"
+        data-url="<?= $escaper->escapeHtmlAttr($block->getUrl('customer/system_config_validatevat/validateAdvanced')) ?>"
+        data-store-id="<?= $escaper->escapeHtmlAttr((string) $block->getData('store_id')) ?>"
+        data-valid-message="<?= $escaper->escapeHtmlAttr(__('The VAT ID is valid.')) ?>"
+        data-invalid-message="<?= $escaper->escapeHtmlAttr(__('The VAT ID entered (%s) is not a valid VAT ID.')) ?>"
+        data-failed-message="<?= $escaper->escapeHtmlAttr(__('Something went wrong while validating the VAT ID.')) ?>"
+        @click="validateVat($el, <?= $escaper->escapeHtmlAttr($country) ?>, vatId)"><?= $escaper->escapeHtml(__('Validate VAT Number')) ?></button>
+<p class="nebula-inline-result" role="status" x-show="vatMessage" x-cloak
+   x-effect="watchVatInput(<?= $escaper->escapeHtmlAttr($country) ?>, vatId)"
+   :class="vatValid ? 'is-valid' : 'is-invalid'" x-text="vatMessage"></p>

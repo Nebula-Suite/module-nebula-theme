@@ -10,22 +10,18 @@ use Nebula\Theme\ViewModel\SeoPreview;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The Google preview's star rating is a sample, so an entity that never earns stars must be able to drop it.
+ * The Google preview has no review data, so it must not show a rating.
  */
 class SeoPreviewRatingTest extends TestCase
 {
     private const TEMPLATE = __DIR__ . '/../../../view/adminhtml/templates/eav/snippet/seo_preview.phtml';
 
-    public function testTheRatingShowsByDefault(): void
+    public function testThePreviewInventsNoRating(): void
     {
-        self::assertStringContainsString('nebula-serp__star', $this->render([]));
-    }
+        $html = $this->render([]);
 
-    public function testASectionCanTurnTheRatingOff(): void
-    {
-        $html = $this->render(['show_rating' => false]);
-
-        self::assertStringNotContainsString('nebula-serp__star', $html);
+        self::assertStringContainsString('Preview updates as you type in the SEO fields.', $html);
+        self::assertStringNotContainsString('<svg', $html);
         self::assertStringNotContainsString('Rating:', $html);
     }
 

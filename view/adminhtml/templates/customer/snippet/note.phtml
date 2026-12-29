@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$formBlock = $block->getData('form_block');
+
+/** @var \Nebula\Theme\ViewModel\CustomerNote|null $viewModel */
+$viewModel = $block->getData('view_model');
+
+// The form drops a section whose body is empty, so a role without the permission sees no panel.
+if (!$formBlock || $viewModel === null || !$viewModel->isAllowed()) {
+    return;
+}
+
+$note = $viewModel->getNote((int) $formBlock->getEntityId());
+$fieldName = $viewModel->getFieldName();
+// escapeHtml leaves an existing entity alone, so a note holding a literal "&amp;" would open as "&" and
+// count as edited.
+$noteForField = str_replace('&', '&amp;', $note);
+?>
+<div class="py-4">
+    <label for="nebula-customer-note" class="mb-2 block text-sm font-medium text-gray-700">
+        <?= $escaper->escapeHtml((string) __('Note for colleagues')) ?>
+    </label>
+    <input type="hidden"
+           name="<?= $escaper->escapeHtmlAttr($fieldName) ?>[original]"
+           value="<?= $escaper->escapeHtmlAttr($viewModel->getFingerprint($note)) ?>">
+    <textarea id="nebula-customer-note"
+              name="<?= $escaper->escapeHtmlAttr($fieldName) ?>[text]"
+              class="nebula-control"
+              rows="5"
+              maxlength="<?= (int) $viewModel->getMaxLength() ?>"
+              aria-describedby="nebula-customer-note-hint"><?= $escaper->escapeHtml($noteForField) ?></textarea>
+    <p id="nebula-customer-note-hint" class="mt-2 text-xs text-gray-500">
+        <?= $escaper->escapeHtml((string) __('Only staff see this, in the admin. It is never shown or sent to the customer.')) ?>
+    </p>
+</div>

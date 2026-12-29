@@ -23,6 +23,10 @@
                               title="Unlock A Customer Account"
                               translate="title"
                               sortOrder="81"/>
+                    <resource id="Nebula_Theme::customer_note"
+                              title="View And Edit The Internal Customer Note"
+                              translate="title"
+                              sortOrder="82"/>
                 </resource>
             </resource>
         </resources>

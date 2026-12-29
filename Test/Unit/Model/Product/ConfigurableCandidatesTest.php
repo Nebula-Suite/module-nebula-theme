@@ -40,7 +40,7 @@ class ConfigurableCandidatesTest extends TestCase
 
     public function testRowsCarryTheValuesForTheRequestedAttributes(): void
     {
-        $data = ['id' => 205, 'sku' => 'MH01-M-Black-old', 'name' => 'Old', 'price' => '50', 'qty' => '3.0000',
+        $data = ['id' => 205, 'sku' => 'MH01-M-Black-old', 'name' => 'Old', 'price' => '50.345600', 'qty' => '3.0000',
             'weight' => null, 'status' => 2, 'color' => 49, 'size' => 168];
         $product = $this->createStub(Product::class);
         $product->method('getId')->willReturn($data['id']);
@@ -55,7 +55,7 @@ class ConfigurableCandidatesTest extends TestCase
 
         self::assertTrue($this->productsQueried);
         self::assertSame(['93' => '49', '144' => '168'], $rows[0]['values']);
-        self::assertSame('50.00', $rows[0]['price']);
+        self::assertSame('50.3456', $rows[0]['price']);
         self::assertSame('3', $rows[0]['qty']);
         self::assertSame('', $rows[0]['weight']);
         self::assertSame(2, $rows[0]['status']);

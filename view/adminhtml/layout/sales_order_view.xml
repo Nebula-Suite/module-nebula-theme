@@ -22,6 +22,9 @@
                 </container>
                 <container name="nebula.order_view.actions" as="actions">
                     <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.edit"
+                           template="Nebula_Theme::order/view/actions/edit.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
                            name="nebula.order_view.actions.send_email"
                            template="Nebula_Theme::order/view/actions/send-email.phtml"/>
                     <block class="Nebula\Theme\Block\OrderView"

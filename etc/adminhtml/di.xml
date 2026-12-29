@@ -7,6 +7,11 @@
         for="Magento\Catalog\Block\Adminhtml\Product\Attribute"
         type="Nebula\Theme\Block\Adminhtml\Product\Attribute"
     />
+    <!-- Declared for this area only, so no storefront or web API class can be handed the note. -->
+    <preference
+        for="Nebula\Theme\Api\V1\CustomerNoteManagerInterface"
+        type="Nebula\Theme\Model\Customer\NoteManager"
+    />
     <preference
         for="Magento\CheckoutAgreements\Block\Adminhtml\Agreement"
         type="Nebula\Theme\Block\Adminhtml\Checkout\Agreement\Manager"
@@ -485,5 +490,18 @@
         <plugin name="nebula_theme_scope_hint" type="Nebula\Theme\Plugin\Config\RenderScopeHint" sortOrder="20"/>
         <!-- AvS_ScopeHint's own popover, when that module is installed (a sequence entry in module.xml keeps this after it) -->
         <plugin name="avs_scopehint_plugin_inject_popover" disabled="true"/>
+    </type>
+    <type name="Nebula\Theme\Model\Product\FormTabs\ModifierFieldsetSource">
+        <arguments>
+            <argument name="pool" xsi:type="object">Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\Pool</argument>
+        </arguments>
+    </type>
+    <type name="Nebula\Theme\Model\Product\FormTabs\UnrenderedFieldsets">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="xml" xsi:type="object">Nebula\Theme\Model\Product\FormTabs\XmlFieldsetSource</item>
+                <item name="modifier" xsi:type="object">Nebula\Theme\Model\Product\FormTabs\ModifierFieldsetSource</item>
+            </argument>
+        </arguments>
     </type>
 </config>

@@ -49,6 +49,7 @@
                 <item
                     name="customer_password_actions"
                     xsi:type="string">Nebula\Theme\ViewModel\CustomerPasswordPanel</item>
+                <item name="customer_note" xsi:type="string">Nebula\Theme\ViewModel\CustomerNote</item>
                 <item name="attribute_labels" xsi:type="string">Nebula\Theme\ViewModel\AttributeLabels</item>
                 <item name="order_status_labels" xsi:type="string">Nebula\Theme\ViewModel\OrderStatusLabels</item>
                 <item name="review_ratings" xsi:type="string">Nebula\Theme\ViewModel\ReviewRatings</item>
@@ -68,6 +69,7 @@
                 <item name="crosssell_products" xsi:type="string">Nebula\Theme\ViewModel\RelatedProducts</item>
                 <item name="grouped_products" xsi:type="string">Nebula\Theme\ViewModel\GroupedProducts</item>
                 <item name="seo_preview" xsi:type="string">Nebula\Theme\ViewModel\SeoPreview</item>
+                <item name="special_price" xsi:type="string">Nebula\Theme\ViewModel\SpecialPrice</item>
                 <item name="stock_fields" xsi:type="string">Nebula\Theme\ViewModel\StockFields</item>
                 <item name="tier_prices" xsi:type="string">Nebula\Theme\ViewModel\TierPrices</item>
                 <item name="website_checkboxes" xsi:type="string">Nebula\Theme\ViewModel\WebsiteCheckboxes</item>

@@ -81,7 +81,7 @@ class ConfigurableOptionsEditorConfigTest extends TestCase
     public function testChildrenCarryTheirStatusQtyAndSelectedValues(): void
     {
         $data = [
-            'id' => 102, 'sku' => 'MH01-S-Gray', 'name' => 'Hoodie S Gray', 'price' => '52.000000',
+            'id' => 102, 'sku' => 'MH01-S-Gray', 'name' => 'Hoodie S Gray', 'price' => '52.345600',
             'qty' => '17.0000', 'weight' => '1.000000', 'status' => 2, 'color' => 52, 'size' => 167,
         ];
         $child = $this->createStub(Product::class);
@@ -105,7 +105,7 @@ class ConfigurableOptionsEditorConfigTest extends TestCase
 
         self::assertSame(102, $rows[0]['id']);
         self::assertSame(2, $rows[0]['status']);
-        self::assertSame('52.00', $rows[0]['price']);
+        self::assertSame('52.3456', $rows[0]['price']);
         self::assertSame('17', $rows[0]['qty']);
         self::assertSame('1', $rows[0]['weight']);
         self::assertSame(['93' => '52', '144' => '167'], $rows[0]['values']);

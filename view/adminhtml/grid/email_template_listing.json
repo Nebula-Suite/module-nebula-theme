@@ -51,12 +51,16 @@
     },
     "template_type": {
       "label": "Type",
-      "type": "text",
+      "type": "badge",
       "sortable": true,
       "filter": "select",
       "filterOptions": {
-        "1": "HTML",
-        "2": "Text"
+        "1": "Text",
+        "2": "HTML"
+      },
+      "options": {
+        "1": {"label": "Text", "class": "neutral"},
+        "2": {"label": "HTML", "class": "info"}
       },
       "position": 40
     },

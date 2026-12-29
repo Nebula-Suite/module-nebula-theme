@@ -8,6 +8,7 @@ use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\ResourceModel\Product\Attribute\CollectionFactory as ProductAttributeCollectionFactory;
 use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
+use Nebula\Form\Model\Field\PriceValue;
 use Nebula\Theme\Model\Product\SuperAttributeStoreLabels;
 
 /**
@@ -102,7 +103,7 @@ class ConfigurableOptions implements ArgumentInterface
             'isStoreView' => (int) $entity->getStoreId() !== 0,
             'parentSku' => (string) $entity->getSku(),
             'parentName' => (string) $entity->getName(),
-            'parentPrice' => $this->decimal($entity->getData('price'), 2),
+            'parentPrice' => PriceValue::format($entity->getData('price')),
             'parentWeight' => $this->decimal($entity->getData('weight')),
         ];
     }
@@ -166,7 +167,7 @@ class ConfigurableOptions implements ArgumentInterface
                 'id' => (int) $child->getId(),
                 'sku' => (string) $child->getSku(),
                 'name' => (string) $child->getName(),
-                'price' => $this->decimal($child->getData('price'), 2),
+                'price' => PriceValue::format($child->getData('price')),
                 'qty' => $this->decimal($child->getData('qty')) ?: '0',
                 'weight' => $this->decimal($child->getData('weight')),
                 'status' => (int) $child->getStatus(),
@@ -182,15 +183,14 @@ class ConfigurableOptions implements ArgumentInterface
      * A stored decimal as the editor shows it; a missing value stays empty rather than becoming 0.
      *
      * @param mixed $value
-     * @param int|null $places Fixed decimals, or null to drop trailing zeros.
      * @return string
      */
-    private function decimal(mixed $value, ?int $places = null): string
+    private function decimal(mixed $value): string
     {
         if ($value === null || $value === '') {
             return '';
         }
 
-        return $places === null ? (string) (float) $value : number_format((float) $value, $places, '.', '');
+        return (string) (float) $value;
     }
 }
