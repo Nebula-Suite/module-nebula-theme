@@ -45,7 +45,6 @@ $metaDescField    = (string) ($section['meta_description_field'] ?? 'meta_descri
 $urlPlaceholder   = (string) ($section['url_placeholder']   ?? 'product-url');
 $entityNoun       = (string) ($section['entity_noun']       ?? 'product');
 $titlePlaceholder = (string) ($section['title_placeholder'] ?? (string) __('Product Title'));
-$showRating       = (bool) ($section['show_rating']       ?? true);
 
 // URL suffix resolution:
 //   1. Explicit `url_extension` on the snippet → used verbatim (escape hatch).
@@ -109,22 +108,10 @@ x-init="
                 x-text="(title || '<?= $escaper->escapeJs($entityTitle ?: $titlePlaceholder) ?>').substring(0, 70)"></h3>
             <p class="nebula-serp__url"
                x-text="baseUrl + '/' + (url || '<?= $escaper->escapeJs($urlPlaceholder) ?>') + extension"></p>
-            <?php if ($showRating) : ?>
-            <div class="flex items-center gap-1 mt-1">
-                <div class="flex">
-                    <svg class="nebula-serp__star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                    <svg class="nebula-serp__star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                    <svg class="nebula-serp__star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                    <svg class="nebula-serp__star" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                    <svg class="nebula-serp__star nebula-serp__star--empty" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                </div>
-                <span class="nebula-serp__meta"><?= $escaper->escapeHtml((string) __('Rating: 4.0 — 24 reviews')) ?></span>
-            </div>
-            <?php endif; ?>
             <p class="nebula-serp__desc"
                x-text="(description || '<?= $escaper->escapeJs((string) __('No meta description set. Add one to improve search visibility.')) ?>').substring(0, 160)"></p>
         </div>
     </div>
 
-    <p class="nebula-serp-note mt-2"><?= $escaper->escapeHtml((string) __('Preview updates as you type in the SEO fields above.')) ?></p>
+    <p class="nebula-serp-note mt-2"><?= $escaper->escapeHtml((string) __('Preview updates as you type in the SEO fields.')) ?></p>
 </div>

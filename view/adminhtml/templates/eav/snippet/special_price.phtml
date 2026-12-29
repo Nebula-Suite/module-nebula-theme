@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Nebula\Form\Model\Field\PriceValue;
+
 /** @var \Magento\Framework\View\Element\Template $block */
 
 $entity = $block->getData('entity');
@@ -33,7 +35,7 @@ $hasSpecialPrice = $specialPrice !== null && $specialPrice !== '';
                    name="product[special_price]"
                    step="0.01"
                    min="0"
-                   value="<?= $escaper->escapeHtmlAttr((string) ($specialPrice ?? '')) ?>"
+                   value="<?= $escaper->escapeHtmlAttr(PriceValue::format($specialPrice)) ?>"
                    class="nebula-control">
         </div>
         <div>

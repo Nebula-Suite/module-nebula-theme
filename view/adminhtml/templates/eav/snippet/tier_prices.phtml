@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Nebula\Form\Model\Field\PriceValue;
+
 /** @var \Magento\Framework\View\Element\Template $block */
 /** @var \Nebula\Theme\ViewModel\TierPrices $viewModel */
 
@@ -27,7 +29,7 @@ foreach ($tierPrices as $tp) {
         'website_id' => (string)($tp['website_id'] ?? '0'),
         'cust_group' => (string)($tp['cust_group'] ?? '32000'),
         'price_qty' => (string)($tp['price_qty'] ?? ''),
-        'price' => (string)($isPercent ? $tp['percentage_value'] : ($tp['price'] ?? '')),
+        'price' => PriceValue::format($isPercent ? $tp['percentage_value'] : ($tp['price'] ?? '')),
         'value_type' => $isPercent ? 'percent' : 'fixed',
     ];
 }
