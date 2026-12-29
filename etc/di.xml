@@ -49,6 +49,7 @@
                 <item
                     name="customer_password_actions"
                     xsi:type="string">Nebula\Theme\ViewModel\CustomerPasswordPanel</item>
+                <item name="customer_note" xsi:type="string">Nebula\Theme\ViewModel\CustomerNote</item>
                 <item name="attribute_labels" xsi:type="string">Nebula\Theme\ViewModel\AttributeLabels</item>
                 <item name="order_status_labels" xsi:type="string">Nebula\Theme\ViewModel\OrderStatusLabels</item>
                 <item name="review_ratings" xsi:type="string">Nebula\Theme\ViewModel\ReviewRatings</item>

@@ -7,6 +7,11 @@
         for="Magento\Catalog\Block\Adminhtml\Product\Attribute"
         type="Nebula\Theme\Block\Adminhtml\Product\Attribute"
     />
+    <!-- Declared for this area only, so no storefront or web API class can be handed the note. -->
+    <preference
+        for="Nebula\Theme\Api\V1\CustomerNoteManagerInterface"
+        type="Nebula\Theme\Model\Customer\NoteManager"
+    />
     <preference
         for="Magento\CheckoutAgreements\Block\Adminhtml\Agreement"
         type="Nebula\Theme\Block\Adminhtml\Checkout\Agreement\Manager"

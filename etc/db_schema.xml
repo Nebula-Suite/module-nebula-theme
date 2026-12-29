@@ -23,4 +23,18 @@
                     table="nebula_bundle_option_content" column="store_id"
                     referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
     </table>
+    <!--
+        The internal note staff keep on a customer. A table and not a customer attribute, because attributes
+        reach REST, GraphQL, email variables and exports. Deleting the customer deletes the note.
+    -->
+    <table name="nebula_customer_note" resource="default" engine="innodb" comment="Nebula internal customer note">
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" identity="false" comment="Customer ID"/>
+        <column xsi:type="text" name="note" nullable="false" comment="Note, plain text"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="customer_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="NEBULA_CUSTOMER_NOTE_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID"
+                    table="nebula_customer_note" column="customer_id"
+                    referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+    </table>
 </schema>
