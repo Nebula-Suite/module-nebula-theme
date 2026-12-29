@@ -34,6 +34,14 @@ class TierPriceQtyTest extends TestCase
         self::assertStringContainsString('"price_qty":"' . $shown . '"', $this->render($stored));
     }
 
+    public function testQuantityInputAcceptsAnyStorableQuantityAboveZero(): void
+    {
+        $html = $this->render('0.5000');
+
+        self::assertStringContainsString('min="0" step="any"', $html);
+        self::assertStringContainsString('data-validate="required|number|min:0.0001"', $html);
+    }
+
     private function render(string $qty): string
     {
         $viewModel = $this->createStub(TierPrices::class);

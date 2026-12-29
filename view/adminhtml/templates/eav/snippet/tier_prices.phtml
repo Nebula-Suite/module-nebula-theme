@@ -96,8 +96,8 @@ $websites = $viewModel->getWebsites();
                                         :aria-label="'<?= $escaper->escapeJs((string) __('Quantity')) ?>'" type="number"
                                        :name="'product[tier_price][' + index + '][price_qty]'"
                                        x-model="row.price_qty"
-                                       min="1" step="1" placeholder="1"
-                                       data-validate="required|number|min:1"
+                                       min="0" step="any" placeholder="1"
+                                       data-validate="required|number|min:0.0001"
                                        data-validate-label="<?= $escaper->escapeHtmlAttr((string) __('Quantity')) ?>"
                                        class="nebula-control nebula-control--sm w-24">
                             </td>
