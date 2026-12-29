@@ -83,11 +83,26 @@ $closeRow = '</div></div>';
                 $control = '<input type="text" id="' . $escaper->escapeHtmlAttr($id) . '"'
                     . ' name="' . $escaper->escapeHtmlAttr($code) . '"'
                     . ' value="' . $escaper->escapeHtmlAttr($value) . '"'
+                    . ($code === 'vat_id' ? ' x-model="vatId"' : '')
                     . ' class="nebula-control"' . ($field['required'] ? ' required' : '') . '>';
             }
         ?>
             <?= /* @noEscape */ $openRow($id, $field['label'], $field['required']) ?>
-            <?= /* @noEscape */ $control ?>
+            <?php if ($code === 'vat_id') : ?>
+                <div x-data="nebulaVatField($el.dataset.vatId)"
+                     data-vat-id="<?= $escaper->escapeHtmlAttr($value) ?>">
+                    <?= /* @noEscape */ $control ?>
+                    <div class="nebula-vat-check mt-2">
+                        <?= $block->getLayout()
+                            ->createBlock(\Magento\Backend\Block\Template::class)
+                            ->setTemplate('Nebula_Theme::order/partials/vat-check.phtml')
+                            ->setData(['country' => 'country', 'store_id' => $entityData['store_id'] ?? null])
+                            ->toHtml() ?>
+                    </div>
+                </div>
+            <?php else : ?>
+                <?= /* @noEscape */ $control ?>
+            <?php endif; ?>
             <?= /* @noEscape */ $closeRow ?>
 
         <?php elseif ($field['kind'] === 'street') : ?>

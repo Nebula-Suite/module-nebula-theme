@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Nebula\Theme\ViewModel\OrderCreate;
 
 use Magento\Backend\Model\Session\Quote as QuoteSession;
-use Magento\Backend\Model\UrlInterface;
 use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Exception\NoSuchEntityException;
@@ -37,19 +36,8 @@ class AddressForm implements ArgumentInterface
         private readonly CustomerAddresses $customerAddresses,
         private readonly CustomerRepositoryInterface $customerRepository,
         private readonly Json $json,
-        private readonly ScopeConfigInterface $scopeConfig,
-        private readonly UrlInterface $backendUrl
+        private readonly ScopeConfigInterface $scopeConfig
     ) {
-    }
-
-    /**
-     * Core's advanced VAT validator, the endpoint behind Create Order's Validate VAT Number.
-     *
-     * @return string
-     */
-    public function getVatValidateUrl(): string
-    {
-        return $this->backendUrl->getUrl('customer/system_config_validatevat/validateAdvanced');
     }
 
     /**

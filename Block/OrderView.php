@@ -15,6 +15,7 @@ use Magento\InventoryInStorePickupSalesApi\Model\IsStorePickupOrderInterface;
 use Magento\Sales\Api\Data\OrderInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Helper\Reorder as ReorderHelper;
+use Magento\Sales\Model\Config as SalesConfig;
 use Magento\Sales\Model\Order;
 
 class OrderView extends Template
@@ -31,6 +32,7 @@ class OrderView extends Template
         private readonly IsStorePickupOrderInterface $isStorePickupOrder,
         private readonly GiftMessageHelper $giftMessageHelper,
         private readonly MessageFactory $giftMessageFactory,
+        private readonly SalesConfig $salesConfig,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -331,6 +333,61 @@ class OrderView extends Template
         }
 
         return $this->getUrl('sales/order/address', ['address_id' => $address->getId()]);
+    }
+
+    /**
+     * Whether the order allows it and the role may both edit and create orders. Core's order view asks for the
+     * edit right alone, but the New Order controllers an edit runs on require the create right.
+     *
+     * @return bool
+     */
+    public function canEditOrder(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && $this->authorization->isAllowed('Magento_Sales::actions_edit')
+            && $this->authorization->isAllowed('Magento_Sales::create')
+            && $order->canEdit();
+    }
+
+    /**
+     * Core's start of an order edit: it opens New Order filled with this order.
+     *
+     * @return string
+     */
+    public function getEditUrl(): string
+    {
+        return $this->getUrl('sales/order_edit/start', ['order_id' => $this->getOrder()?->getEntityId()]);
+    }
+
+    /**
+     * Core's warning before an edit. It names the product types New Order cannot carry over, if any.
+     *
+     * @return string
+     */
+    public function getEditMessage(): string
+    {
+        $order = $this->getOrder();
+        $types = $order instanceof Order
+            ? array_keys($order->getResource()->aggregateProductsByTypes(
+                $order->getId(),
+                $this->salesConfig->getAvailableProductTypes(),
+                false
+            ))
+            : [];
+
+        if ($types !== []) {
+            return (string) __(
+                'This order contains (%1) items and therefore cannot be edited through the admin interface. '
+                . 'If you wish to continue editing, the (%2) items will be removed, '
+                . ' the order will be canceled and a new order will be placed.',
+                implode(', ', $types),
+                implode(', ', $types)
+            );
+        }
+
+        return (string) __('Are you sure? This order will be canceled and a new one will be created instead.');
     }
 
     public function canReorder(): bool

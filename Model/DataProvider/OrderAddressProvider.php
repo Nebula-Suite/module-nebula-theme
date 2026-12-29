@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Model\DataProvider;
 
+use Magento\Sales\Api\Data\OrderInterface;
 use Magento\Sales\Api\OrderAddressRepositoryInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Nebula\Component\Api\V1\DataProviderInterface;
@@ -16,7 +17,8 @@ use Nebula\Component\Api\V1\DataProviderInterface;
  * attribute codes as input names. `street` comes back as the model's exploded
  * array so the template can fill one input per line.
  *
- * Two keys are computed rather than stored. `page_title` is the heading, which
+ * Three keys are computed rather than stored. `store_id` is the order's store,
+ * which the VAT check needs to pick the customer group. `page_title` is the heading, which
  * needs the order's increment id and the address type, the same sentence core's
  * container builds in `getHeaderText()`. `parent_id` is already a column and is
  * what Back uses to return to the order rather than to the order grid.
@@ -50,22 +52,30 @@ class OrderAddressProvider implements DataProviderInterface
 
         $data = $address->getData();
         $data['street'] = $address->getStreet();
-        $data['page_title'] = $this->title($address);
+        $order = $this->order((int) $address->getParentId());
+        $data['store_id'] = $order?->getStoreId();
+        $data['page_title'] = $this->title($address, $order);
 
         return $data;
     }
 
-    private function title(object $address): string
+    private function order(int $orderId): ?OrderInterface
+    {
+        try {
+            return $this->orderRepository->get($orderId);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private function title(object $address, ?OrderInterface $order): string
     {
         $type = $address->getAddressType() === 'shipping' ? __('Shipping') : __('Billing');
 
-        try {
-            $order = $this->orderRepository->get((int) $address->getParentId());
-            $increment = (string) $order->getIncrementId();
-        } catch (\Throwable) {
+        if ($order === null) {
             return (string) __('Edit Order %1 Address', $type);
         }
 
-        return (string) __('Edit Order %1 %2 Address', $increment, $type);
+        return (string) __('Edit Order %1 %2 Address', (string) $order->getIncrementId(), $type);
     }
 }
