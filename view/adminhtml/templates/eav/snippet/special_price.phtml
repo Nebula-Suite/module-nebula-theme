@@ -44,6 +44,10 @@ $useDefault = static function (string $code, string $label) use ($inherits, $esc
         . '<span class="nebula-inline-control__label">' . $escaper->escapeHtml($text) . '</span></label>';
 };
 
+// A store view with no row of its own leaves an empty price out of the save, or core stores it as empty.
+// With "Use Default Value" ticked it is sent, because core only resets an attribute that is in the POST.
+$priceAttr = $hasSpecialPrice || $inherits('special_price') !== true ? '' : ' x-init="$el.form?.addEventListener(\'formdata\','
+    . ' (event) => { if (enabled && $el.value === \'\' && $data.value !== true) event.formData.delete($el.name) })"';
 ?>
 
 <?php /* The price box has one state for on and one for off, so switching off and on again keeps the default. */ ?>
@@ -67,7 +71,7 @@ $useDefault = static function (string $code, string $label) use ($inherits, $esc
                 </label>
                 <input type="number"
                        id="nebula-eav-special_price"
-                       name="product[special_price]"
+                       name="product[special_price]"<?= /* @noEscape */ $priceAttr ?>
                        step="0.01"
                        min="0"
                        value="<?= $escaper->escapeHtmlAttr(PriceValue::format($specialPrice)) ?>"

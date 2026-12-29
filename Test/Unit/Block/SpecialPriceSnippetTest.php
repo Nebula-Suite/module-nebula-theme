@@ -56,11 +56,36 @@ class SpecialPriceSnippetTest extends TestCase
         self::assertSame(1, substr_count($html, '[value, otherUseDefault] = [otherUseDefault, value]'));
     }
 
+    public function testAnInheritingStoreViewDoesNotSendAnEmptyPrice(): void
+    {
+        $html = $this->render(array_fill_keys(self::CODES, true), null);
+
+        // Read from the box as the form is collected: a value set without an `input` event still counts.
+        self::assertStringContainsString('addEventListener(\'formdata\'', $html);
+        self::assertStringContainsString(
+            'if (enabled && $el.value === \'\' && $data.value !== true) event.formData.delete($el.name)',
+            $html
+        );
+        self::assertStringNotContainsString('@input', $html);
+    }
+
+    public function testAnEmptyPriceIsSentEverywhereElse(): void
+    {
+        $ownEmptyValue = $this->render(array_fill_keys(self::CODES, false), null);
+        $defaultScope = $this->render(array_fill_keys(self::CODES, null), null);
+        $storedPrice = $this->render(array_fill_keys(self::CODES, true));
+
+        foreach ([$ownEmptyValue, $defaultScope, $storedPrice] as $html) {
+            self::assertStringNotContainsString('formdata', $html);
+        }
+    }
+
     /**
      * @param array<string, bool|null> $inherits
+     * @param string|null $specialPrice
      * @return string
      */
-    private function render(array $inherits): string
+    private function render(array $inherits, ?string $specialPrice = '9.876500'): string
     {
         $scope = $this->createStub(EavScope::class);
         $scope->method('inheritsDefault')->willReturnCallback(
@@ -76,7 +101,7 @@ class SpecialPriceSnippetTest extends TestCase
         });
         $product = $this->createStub(Product::class);
         $product->method('getData')->willReturnMap([
-            ['special_price', null, '9.876500'],
+            ['special_price', null, $specialPrice],
             ['special_from_date', null, '2026-01-01 00:00:00'],
             ['special_to_date', null, '2027-01-31 00:00:00'],
         ]);
