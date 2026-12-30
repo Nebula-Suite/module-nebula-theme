@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="dashboard">
+            <!-- Every dashboard widget goes in here, so removing `dashboard` removes them all. -->
+            <container name="nebula.dashboard.widgets" as="widgets" htmlTag="div" htmlClass="nebula-dashboard-widgets">
+                <block name="nebula.dashboard.scope" template="Nebula_Theme::dashboard/scope.phtml">
+                    <arguments>
+                        <argument name="view_model" xsi:type="object">Nebula\Theme\ViewModel\Dashboard\ScopeBar</argument>
+                    </arguments>
+                </block>
+                <block name="nebula.dashboard.kpi" template="Nebula_Theme::dashboard/kpi.phtml" after="nebula.dashboard.scope">
+                    <arguments>
+                        <argument name="view_model" xsi:type="object">Nebula\Theme\ViewModel\Dashboard\KpiTiles</argument>
+                    </arguments>
+                </block>
+            </container>
+        </referenceBlock>
+    </body>
+</page>

@@ -1,0 +1,52 @@
+<?php
+/**
+ * The key figures of a period as tiles. Works on any admin page, with or without the scope bar.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$kpiTiles = $block->getData('view_model');
+if (!$kpiTiles instanceof \Nebula\Theme\ViewModel\Dashboard\KpiTiles) {
+    return;
+}
+$scope = $kpiTiles->getScope($block);
+$tiles = $kpiTiles->getTiles($scope);
+if ($tiles === []) {
+    return;
+}
+$salesNote = $kpiTiles->getSalesNote($scope, $tiles);
+$arrows = ['up' => '&#8593;', 'down' => '&#8595;', 'level' => '&#8594;'];
+$titleId = $block->getNameInLayout() . '.title';
+$viewBox = sprintf('0 0 %d %d', \Nebula\Theme\ViewModel\Dashboard\Sparkline::WIDTH, \Nebula\Theme\ViewModel\Dashboard\Sparkline::HEIGHT);
+?>
+<section class="nebula-kpi" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>">
+    <h2 id="<?= $escaper->escapeHtmlAttr($titleId) ?>" class="sr-only"><?= $escaper->escapeHtml(__('Key figures')) ?></h2>
+    <dl class="nebula-kpi-tiles">
+        <?php foreach ($tiles as $tile) : ?>
+            <div class="nebula-kpi-tile" data-kpi="<?= $escaper->escapeHtmlAttr($tile['id']) ?>">
+                <dt class="nebula-kpi-label"><?= $escaper->escapeHtml($tile['label']) ?></dt>
+                <dd class="nebula-kpi-value"><?= $escaper->escapeHtml($tile['value']) ?></dd>
+                <dd class="nebula-kpi-change is-<?= $escaper->escapeHtmlAttr($tile['direction']) ?>">
+                    <?php if (isset($arrows[$tile['direction']])) : ?>
+                        <span aria-hidden="true"><?= /* @noEscape */ $arrows[$tile['direction']] ?></span>
+                    <?php endif; ?>
+                    <?= $escaper->escapeHtml($tile['change']) ?>
+                </dd>
+                <?php if ($tile['path'] !== '') : ?>
+                    <dd class="nebula-kpi-trend">
+                        <svg viewBox="<?= $escaper->escapeHtmlAttr($viewBox) ?>" preserveAspectRatio="none" role="img"
+                             aria-label="<?= $escaper->escapeHtmlAttr($tile['description']) ?>">
+                            <path d="<?= $escaper->escapeHtmlAttr($tile['path']) ?>"></path>
+                        </svg>
+                    </dd>
+                <?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+    </dl>
+    <p class="nebula-kpi-note"><?= $escaper->escapeHtml(__(
+        'Last %1 days, including today, compared with the %1 days before.',
+        $scope->getPeriodDays()
+    )) ?>
+        <?= $escaper->escapeHtml($salesNote) ?></p>
+</section>

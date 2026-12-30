@@ -8,6 +8,7 @@ use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\ResourceModel\Product\Attribute\CollectionFactory as ProductAttributeCollectionFactory;
 use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
+use Nebula\Form\Model\Field\FieldAclGuard;
 use Nebula\Form\Model\Field\PriceValue;
 use Nebula\Theme\Model\Product\SuperAttributeStoreLabels;
 
@@ -21,8 +22,17 @@ class ConfigurableOptions implements ArgumentInterface
         private readonly Configurable $configurableType,
         private readonly ProductAttributeCollectionFactory $productAttributeCollectionFactory,
         private readonly ProductThumbnailResolver $thumbnailResolver,
-        private readonly SuperAttributeStoreLabels $storeLabels
+        private readonly SuperAttributeStoreLabels $storeLabels,
+        private readonly FieldAclGuard $fieldAclGuard
     ) {
+    }
+
+    /**
+     * @return bool whether the current role may set the quantity of a new variation
+     */
+    public function canEditStock(): bool
+    {
+        return $this->fieldAclGuard->isEditable('qty');
     }
 
     /**
@@ -105,6 +115,7 @@ class ConfigurableOptions implements ArgumentInterface
             'parentName' => (string) $entity->getName(),
             'parentPrice' => PriceValue::format($entity->getData('price')),
             'parentWeight' => $this->decimal($entity->getData('weight')),
+            'canEditPrice' => $this->fieldAclGuard->isEditable('price'),
         ];
     }
 

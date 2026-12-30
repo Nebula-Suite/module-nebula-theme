@@ -11,6 +11,7 @@ use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
 use Magento\ConfigurableProduct\Model\ResourceModel\Product\Type\Configurable\Product\Collection as ChildCollection;
 use Magento\Eav\Model\Entity\Attribute\Source\SourceInterface;
 use Magento\Framework\DataObject;
+use Nebula\Form\Model\Field\FieldAclGuard;
 use Nebula\Theme\ViewModel\ConfigurableOptions;
 use Nebula\Theme\Model\Product\SuperAttributeStoreLabels;
 use Nebula\Theme\ViewModel\ProductThumbnailResolver;
@@ -129,7 +130,8 @@ class ConfigurableOptionsEditorConfigTest extends TestCase
             $type ?? $this->createStub(Configurable::class),
             $factory,
             $this->createStub(ProductThumbnailResolver::class),
-            $this->storeLabels ?? $this->createStub(SuperAttributeStoreLabels::class)
+            $this->storeLabels ?? $this->createStub(SuperAttributeStoreLabels::class),
+            $this->createStub(FieldAclGuard::class)
         );
     }
 

@@ -20,7 +20,7 @@ use Nebula\Form\Model\Field\FieldAclGuard;
  * they belong to each source, not to the product; without MSI, core shows all eleven.
  *
  * Field level ACL holds here as on the attribute path: a field protected by a resource the admin lacks
- * (Qty and Stock Availability under `Nebula_Roles::product_inventory`) is neither offered nor accepted.
+ * (all of them under `Nebula_Roles::product_inventory`) is neither offered nor accepted.
  */
 class BulkInventoryFields
 {

@@ -1,0 +1,31 @@
+<?php
+/**
+ * The scope bar of the dashboard: one store selection and one period for every widget.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$scopeBar = $block->getData('view_model');
+if (!$scopeBar instanceof \Nebula\Theme\ViewModel\Dashboard\ScopeBar) {
+    return;
+}
+?>
+<div class="nebula-dashboard-scope" role="group" aria-label="<?= $escaper->escapeHtmlAttr(__('Dashboard scope')) ?>">
+    <form method="get" action="<?= $escaper->escapeUrl($block->getUrl('adminhtml/dashboard/index')) ?>"
+          class="nebula-dashboard-scope-period" x-data>
+        <?php foreach ($scopeBar->getStoreParams() as $name => $value) : ?>
+            <input type="hidden" name="<?= $escaper->escapeHtmlAttr($name) ?>" value="<?= (int) $value ?>">
+        <?php endforeach; ?>
+        <label class="sr-only" for="nebula-dashboard-period"><?= $escaper->escapeHtml(__('Period')) ?></label>
+        <select id="nebula-dashboard-period"
+                name="<?= $escaper->escapeHtmlAttr(\Nebula\Theme\Model\Dashboard\Service\RequestScope::PARAM_PERIOD) ?>"
+                @change="$el.form.requestSubmit()">
+            <?php foreach ($scopeBar->getPeriodOptions() as $option) : ?>
+                <option value="<?= (int) $option['value'] ?>"<?= $option['selected'] ? ' selected' : '' ?>><?= $escaper->escapeHtml($option['label']) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <noscript><button type="submit" class="nebula-btn"><?= $escaper->escapeHtml(__('Apply')) ?></button></noscript>
+    </form>
+    <?= $block->getChildHtml('store_switcher') ?>
+</div>

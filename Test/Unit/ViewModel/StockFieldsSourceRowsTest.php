@@ -15,6 +15,7 @@ use Magento\InventoryCatalogApi\Api\DefaultSourceProviderInterface;
 use Magento\InventoryCatalogApi\Model\IsSingleSourceModeInterface;
 use Magento\InventoryConfigurationApi\Model\IsSourceItemManagementAllowedForProductTypeInterface;
 use Magento\InventoryLowQuantityNotification\Model\ResourceModel\SourceItemConfiguration\GetData;
+use Nebula\Form\Model\Field\FieldAclGuard;
 use Nebula\Theme\Model\Product\SourceItemRows;
 use Nebula\Theme\ViewModel\StockFields;
 use PHPUnit\Framework\TestCase;
@@ -69,7 +70,8 @@ class StockFieldsSourceRowsTest extends TestCase
         return new StockFields(
             $this->createStub(StockRegistryInterface::class),
             $config,
-            new SourceItemRows($modules, $objectManager, $config)
+            new SourceItemRows($modules, $objectManager, $config),
+            $this->createStub(FieldAclGuard::class)
         );
     }
 

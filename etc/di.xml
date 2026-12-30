@@ -9,6 +9,11 @@
         type="Nebula\Theme\Block\Adminhtml\Product\Attribute"
     />
 
+    <preference
+        for="Nebula\Theme\Api\V1\DashboardScopeInterface"
+        type="Nebula\Theme\Model\Dashboard\Service\RequestScope"
+    />
+
     <!--
         DataProviderRegistry alias bindings for NebulaTheme's consolidated
         providers. JSON files reference providers by alias (e.g.,

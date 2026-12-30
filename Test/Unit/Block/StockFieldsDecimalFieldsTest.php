@@ -71,6 +71,7 @@ class StockFieldsDecimalFieldsTest extends TestCase
         $item->method('getUseConfigEnableQtyInc')->willReturn(false);
 
         $viewModel = $this->createStub(StockFields::class);
+        $viewModel->method('canEdit')->willReturn(true);
         $viewModel->method('getStockItem')->willReturn($item);
         $viewModel->method('getConfigValue')->willReturn('1');
         $formBlock = $this->createStub(EavForm::class);

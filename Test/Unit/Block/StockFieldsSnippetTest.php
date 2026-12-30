@@ -93,6 +93,12 @@ class StockFieldsSnippetTest extends TestCase
         return json_decode(html_entity_decode($match[1], ENT_QUOTES), true, 512, JSON_THROW_ON_ERROR);
     }
 
+    public function testWithoutTheInventoryPermissionNothingRenders(): void
+    {
+        self::assertSame('', trim($this->render(null, false)));
+        self::assertSame('', trim($this->render([['source_code' => 'default']], false)));
+    }
+
     /**
      * The named controls the section renders, name => values (hidden, text, select and checkbox alike).
      *
@@ -118,11 +124,13 @@ class StockFieldsSnippetTest extends TestCase
 
     /**
      * @param list<array<string, mixed>>|null $sourceRows
+     * @param bool $canEdit whether the role holds the inventory permission
      * @return string the snippet's HTML
      */
-    private function render(?array $sourceRows): string
+    private function render(?array $sourceRows, bool $canEdit = true): string
     {
         $viewModel = $this->createStub(StockFields::class);
+        $viewModel->method('canEdit')->willReturn($canEdit);
         $viewModel->method('getStockItem')->willReturn(null);
         $viewModel->method('getConfigValue')->willReturn('1');
         $viewModel->method('getSourceRows')->willReturn($sourceRows);

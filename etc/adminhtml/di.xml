@@ -504,4 +504,14 @@
             </argument>
         </arguments>
     </type>
+    <!-- AjaxBlock also covers its subclasses, the most viewed and customer tabs. -->
+    <type name="Magento\Backend\Controller\Adminhtml\Dashboard\AjaxBlock">
+        <plugin name="nebula_dashboard_sales_right" type="Nebula\Theme\Plugin\Dashboard\RefuseWithoutSalesRight"/>
+    </type>
+    <type name="Magento\Backend\Controller\Adminhtml\Dashboard\Chart\Orders">
+        <plugin name="nebula_dashboard_sales_right" type="Nebula\Theme\Plugin\Dashboard\RefuseWithoutSalesRight"/>
+    </type>
+    <type name="Magento\Backend\Controller\Adminhtml\Dashboard\Chart\Amounts">
+        <plugin name="nebula_dashboard_sales_right" type="Nebula\Theme\Plugin\Dashboard\RefuseWithoutSalesRight"/>
+    </type>
 </config>

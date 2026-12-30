@@ -76,6 +76,7 @@ class StockFieldsStoredValuesTest extends TestCase
     private function controls(?Item $stockItem, bool $isQtyProduct): array
     {
         $viewModel = $this->createStub(StockFields::class);
+        $viewModel->method('canEdit')->willReturn(true);
         $viewModel->method('getStockItem')->willReturn($stockItem);
         $viewModel->method('getConfigValue')->willReturn('1');
         $formBlock = $this->createStub(EavForm::class);

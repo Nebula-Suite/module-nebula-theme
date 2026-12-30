@@ -8,6 +8,7 @@ use Magento\CatalogInventory\Api\Data\StockItemInterface;
 use Magento\CatalogInventory\Api\StockRegistryInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
+use Nebula\Form\Model\Field\FieldAclGuard;
 use Nebula\Theme\Model\Product\SourceItemRows;
 
 /**
@@ -19,8 +20,17 @@ class StockFields implements ArgumentInterface
     public function __construct(
         private readonly StockRegistryInterface $stockRegistry,
         private readonly ScopeConfigInterface $scopeConfig,
-        private readonly SourceItemRows $sourceItemRows
+        private readonly SourceItemRows $sourceItemRows,
+        private readonly FieldAclGuard $fieldAclGuard
     ) {
+    }
+
+    /**
+     * @return bool whether the current role may change stock
+     */
+    public function canEdit(): bool
+    {
+        return $this->fieldAclGuard->isEditable('qty');
     }
 
     public function getStockItem(?int $productId): ?StockItemInterface

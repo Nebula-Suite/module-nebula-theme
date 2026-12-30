@@ -13,6 +13,11 @@ if (!$viewModel instanceof \Nebula\Theme\ViewModel\StockFields) {
     );
 }
 
+// An empty body drops the whole Inventory section, title included.
+if (!$viewModel->canEdit()) {
+    return;
+}
+
 $entity = $block->getData('entity');
 $formBlock = $block->getData('form_block');
 
