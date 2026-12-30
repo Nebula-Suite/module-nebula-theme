@@ -1,0 +1,97 @@
+<?php
+/**
+ * Total sales of a period and the period before it as a line chart, with the same figures in a table.
+ * Works on any admin page, with or without the scope bar.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$salesChart = $block->getData('view_model');
+if (!$salesChart instanceof \Nebula\Theme\ViewModel\Dashboard\SalesChart) {
+    return;
+}
+$scope = $salesChart->getScope($block);
+$chart = $salesChart->getChart($scope);
+if ($chart === null) {
+    return;
+}
+$id = $block->getNameInLayout();
+$size = \Nebula\Theme\ViewModel\Dashboard\SalesChart::SIZE;
+$period = __('Last %1 days', $scope->getPeriodDays());
+?>
+<section class="nebula-widget-card" aria-labelledby="<?= $escaper->escapeHtmlAttr($id) ?>.title"
+         x-data="{ previous: true }">
+    <div class="nebula-widget-card-header">
+        <h2 id="<?= $escaper->escapeHtmlAttr($id) ?>.title" class="nebula-widget-card-title"><?= $escaper->escapeHtml(__('Total sales over time')) ?></h2>
+        <?php if ($chart['path'] !== '') : ?>
+            <ul class="nebula-sales-legend">
+                <li>
+                    <svg viewBox="0 0 16 2" aria-hidden="true"><path class="nebula-sales-line" d="M0 1h16"></path></svg>
+                    <?= $escaper->escapeHtml($period) ?>
+                </li>
+                <li>
+                    <label>
+                        <input type="checkbox" checked x-model="previous">
+                        <svg viewBox="0 0 16 2" aria-hidden="true"><path class="nebula-sales-line is-previous" d="M0 1h16"></path></svg>
+                        <?= $escaper->escapeHtml(__('Previous period')) ?>
+                    </label>
+                </li>
+            </ul>
+        <?php endif; ?>
+    </div>
+    <?php if ($chart['path'] === '') : ?>
+        <p class="nebula-widget-card-empty"><?= $escaper->escapeHtml(__('No sales in this period or the one before it.')) ?></p>
+    <?php else : ?>
+        <div class="nebula-sales-chart">
+            <ol class="nebula-sales-amounts" aria-hidden="true">
+                <?php foreach ($chart['amounts'] as $amount) : ?>
+                    <li><span><?= $escaper->escapeHtml($amount) ?></span></li>
+                <?php endforeach; ?>
+            </ol>
+            <svg class="nebula-sales-plot" viewBox="0 0 <?= (int) $size ?> <?= (int) $size ?>" preserveAspectRatio="none"
+                 role="img" aria-label="<?= $escaper->escapeHtmlAttr($chart['description']) ?>">
+                <?php foreach (array_keys($chart['amounts']) as $i) : ?>
+                    <path class="nebula-sales-grid" d="M0 <?= (int) ($i * $size / (count($chart['amounts']) - 1)) ?>h<?= (int) $size ?>"></path>
+                <?php endforeach; ?>
+                <path class="nebula-sales-line is-previous" x-show="previous" d="<?= $escaper->escapeHtmlAttr($chart['previous_path']) ?>"></path>
+                <path class="nebula-sales-line" d="<?= $escaper->escapeHtmlAttr($chart['path']) ?>"></path>
+                <?php foreach ($chart['points'] as $point) : ?>
+                    <rect class="nebula-sales-hover" x="<?= (float) $point['x'] ?>" y="0" width="<?= (float) $point['width'] ?>" height="<?= (int) $size ?>">
+                        <title><?= $escaper->escapeHtml($point['date'] . ': ' . $point['amount'] . "\n" . $point['previous_date'] . ': ' . $point['previous_amount']) ?></title>
+                    </rect>
+                <?php endforeach; ?>
+            </svg>
+            <svg class="nebula-sales-dates" aria-hidden="true">
+                <?php foreach ($chart['dates'] as $date) : ?>
+                    <text x="<?= (float) $date['x'] ?>%" y="1em"><?= $escaper->escapeHtml($date['label']) ?></text>
+                <?php endforeach; ?>
+            </svg>
+        </div>
+        <details class="nebula-sales-table">
+            <summary><?= $escaper->escapeHtml(__('Show as table')) ?></summary>
+            <div class="nebula-sales-table-scroll" role="region" tabindex="0" aria-labelledby="<?= $escaper->escapeHtmlAttr($id) ?>.title">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= $escaper->escapeHtml($chart['weekly'] ? __('Week from') : __('Day')) ?></th>
+                            <th scope="col"><?= $escaper->escapeHtml(__('Total sales')) ?></th>
+                            <th scope="col"><?= $escaper->escapeHtml($chart['weekly'] ? __('Earlier week from') : __('Earlier day')) ?></th>
+                            <th scope="col"><?= $escaper->escapeHtml(__('Total sales')) ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($chart['points'] as $point) : ?>
+                            <tr>
+                                <th scope="row"><?= $escaper->escapeHtml($point['date']) ?></th>
+                                <td><?= $escaper->escapeHtml($point['amount']) ?></td>
+                                <td><?= $escaper->escapeHtml($point['previous_date']) ?></td>
+                                <td><?= $escaper->escapeHtml($point['previous_amount']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    <?php endif; ?>
+</section>

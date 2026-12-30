@@ -75,11 +75,12 @@ class MoneyFormatter
      *
      * @param float $amount
      * @param int|string|array<int|string>|null $storeIds
+     * @param int $decimals
      * @return string
      */
-    public function format(float $amount, int|string|array|null $storeIds = null): string
+    public function format(float $amount, int|string|array|null $storeIds = null, int $decimals = 2): string
     {
-        return (string) $this->priceCurrency->format($amount, false, 2, null, $this->currencyCode($storeIds));
+        return (string) $this->priceCurrency->format($amount, false, $decimals, null, $this->currencyCode($storeIds));
     }
 
     /**

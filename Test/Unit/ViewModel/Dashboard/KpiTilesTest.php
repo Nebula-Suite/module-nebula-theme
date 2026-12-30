@@ -18,6 +18,7 @@ use Nebula\Theme\Model\Dashboard\Service\WidgetScope;
 use Nebula\Theme\Test\Unit\Model\Dashboard\WidgetDataServices;
 use Nebula\Theme\ViewModel\Dashboard\KpiTiles;
 use Nebula\Theme\ViewModel\Dashboard\Sparkline;
+use Nebula\Theme\ViewModel\Dashboard\Trend;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -88,8 +89,7 @@ class KpiTilesTest extends TestCase
             $this->moneyFormatter(),
             new Sparkline(),
             $authorization,
-            $locale,
-            $timezone,
+            new Trend($locale, $timezone),
             $this->logger ?? $this->createStub(LoggerInterface::class)
         );
     }

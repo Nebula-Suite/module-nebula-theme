@@ -6,8 +6,6 @@ namespace Nebula\Theme\ViewModel\Dashboard;
 
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\DataObject;
-use Magento\Framework\Locale\ResolverInterface;
-use Magento\Framework\Stdlib\DateTime\TimezoneInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Nebula\Theme\Api\V1\DashboardScopeInterface;
 use Nebula\Theme\Model\Dashboard\NewCustomersProvider;
@@ -27,9 +25,6 @@ class KpiTiles implements ArgumentInterface
     public const ACL_SALES = 'Magento_Sales::sales';
     public const ACL_CUSTOMERS = 'Magento_Customer::customer';
 
-    /** Longer periods get one point per week, because their days no longer fit in a tile. */
-    private const MAX_DAILY_POINTS = 90;
-
     public function __construct(
         private readonly WidgetScope $widgetScope,
         private readonly WidgetCache $cache,
@@ -39,8 +34,7 @@ class KpiTiles implements ArgumentInterface
         private readonly MoneyFormatter $moneyFormatter,
         private readonly Sparkline $sparkline,
         private readonly AuthorizationInterface $authorization,
-        private readonly ResolverInterface $localeResolver,
-        private readonly TimezoneInterface $timezone,
+        private readonly Trend $trend,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -147,7 +141,7 @@ class KpiTiles implements ArgumentInterface
                 $this->percentChange($summary['orders'], $summary['previous_orders']),
                 $this->series($data['trend'], 'orders'),
                 $data['trend'],
-                $this->number(...)
+                $this->trend->number(...)
             ),
             $this->tile(
                 'average_order',
@@ -186,7 +180,7 @@ class KpiTiles implements ArgumentInterface
             $this->percentChange($data['customers'], $data['previous_customers']),
             $this->series($data['trend'], 'customers'),
             $data['trend'],
-            $this->number(...)
+            $this->trend->number(...)
         )];
     }
 
@@ -205,7 +199,7 @@ class KpiTiles implements ArgumentInterface
             $this->pointChange($data['summary']['delta_points']),
             $this->series($data['trend'], 'returning_orders', 'orders', 100.0),
             $data['trend'],
-            fn (float $rate): string => $this->number($rate) . '%'
+            fn (float $rate): string => $this->trend->number($rate) . '%'
         )];
     }
 
@@ -274,21 +268,7 @@ class KpiTiles implements ArgumentInterface
             $divisor = (float) array_sum(array_column($days, $per));
 
             return $divisor > 0.0 ? $total / $divisor * $factor : null;
-        }, $this->buckets($trend));
-    }
-
-    /**
-     * The days of each point. Weeks are counted back from today, and the days left over at the
-     * start are dropped: a short first week would look like a fall.
-     *
-     * @param list<array<string, mixed>> $trend
-     * @return list<list<array<string, mixed>>>
-     */
-    private function buckets(array $trend): array
-    {
-        $size = count($trend) > self::MAX_DAILY_POINTS ? 7 : 1;
-
-        return array_chunk(array_slice($trend, count($trend) % $size), $size);
+        }, $this->trend->buckets($trend));
     }
 
     /**
@@ -306,9 +286,9 @@ class KpiTiles implements ArgumentInterface
         if ($known === []) {
             return '';
         }
-        $buckets = $this->buckets($trend);
-        $first = $this->date((string) $buckets[0][0]['date']);
-        $last = $this->date((string) $trend[count($trend) - 1]['date']);
+        $buckets = $this->trend->buckets($trend);
+        $first = $this->trend->date((string) $buckets[0][0]['date']);
+        $last = $this->trend->date((string) $trend[count($trend) - 1]['date']);
         $figures = [$label, $first, $last, $format(min($known)), $format(max($known))];
 
         return (string) (count($buckets[0]) > 1
@@ -329,8 +309,8 @@ class KpiTiles implements ArgumentInterface
         $percent = round(($now - $before) / $before * 100, 1);
 
         return match (true) {
-            $percent > 0 => ['up', (string) __('%1% up', $this->number($percent))],
-            $percent < 0 => ['down', (string) __('%1% down', $this->number(-$percent))],
+            $percent > 0 => ['up', (string) __('%1% up', $this->trend->number($percent))],
+            $percent < 0 => ['down', (string) __('%1% down', $this->trend->number(-$percent))],
             default => ['level', (string) __('No change')],
         };
     }
@@ -343,32 +323,9 @@ class KpiTiles implements ArgumentInterface
     {
         return match (true) {
             $points === null => ['none', (string) __('Nothing to compare with')],
-            $points > 0 => ['up', (string) __('%1 points up', $this->number($points))],
-            $points < 0 => ['down', (string) __('%1 points down', $this->number(-$points))],
+            $points > 0 => ['up', (string) __('%1 points up', $this->trend->number($points))],
+            $points < 0 => ['down', (string) __('%1 points down', $this->trend->number(-$points))],
             default => ['level', (string) __('No change')],
         };
-    }
-
-    private function number(int|float $value): string
-    {
-        $formatter = new \NumberFormatter($this->localeResolver->getLocale(), \NumberFormatter::DECIMAL);
-        $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 1);
-
-        return (string) $formatter->format($value);
-    }
-
-    /**
-     * @param string $day A store-local day as `Y-m-d`.
-     * @return string
-     */
-    private function date(string $day): string
-    {
-        return $this->timezone->formatDateTime(
-            new \DateTimeImmutable($day, new \DateTimeZone('UTC')),
-            \IntlDateFormatter::MEDIUM,
-            \IntlDateFormatter::NONE,
-            $this->localeResolver->getLocale(),
-            'UTC'
-        );
     }
 }

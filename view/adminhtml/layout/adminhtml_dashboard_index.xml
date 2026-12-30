@@ -14,6 +14,23 @@
                         <argument name="view_model" xsi:type="object">Nebula\Theme\ViewModel\Dashboard\KpiTiles</argument>
                     </arguments>
                 </block>
+                <block name="nebula.dashboard.sales" template="Nebula_Theme::dashboard/sales-chart.phtml" after="nebula.dashboard.kpi">
+                    <arguments>
+                        <argument name="view_model" xsi:type="object">Nebula\Theme\ViewModel\Dashboard\SalesChart</argument>
+                    </arguments>
+                </block>
+                <container name="nebula.dashboard.cards" htmlTag="div" htmlClass="nebula-dashboard-cards" after="nebula.dashboard.sales">
+                    <block name="nebula.dashboard.products" template="Nebula_Theme::dashboard/top-products.phtml">
+                        <arguments>
+                            <argument name="view_model" xsi:type="object">Nebula\Theme\ViewModel\Dashboard\TopProducts</argument>
+                        </arguments>
+                    </block>
+                    <block name="nebula.dashboard.stores" template="Nebula_Theme::dashboard/store-sales.phtml" after="nebula.dashboard.products">
+                        <arguments>
+                            <argument name="view_model" xsi:type="object">Nebula\Theme\ViewModel\Dashboard\StoreSales</argument>
+                        </arguments>
+                    </block>
+                </container>
             </container>
         </referenceBlock>
     </body>

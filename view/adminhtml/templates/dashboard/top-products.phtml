@@ -1,0 +1,45 @@
+<?php
+/**
+ * The best selling products of a period. Works on any admin page, with or without the scope bar.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$topProducts = $block->getData('view_model');
+if (!$topProducts instanceof \Nebula\Theme\ViewModel\Dashboard\TopProducts) {
+    return;
+}
+$scope = $topProducts->getScope($block);
+$products = $topProducts->getProducts($scope);
+if ($products === null) {
+    return;
+}
+$titleId = $block->getNameInLayout() . '.title';
+?>
+<section class="nebula-widget-card" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>">
+    <div class="nebula-widget-card-header">
+        <h2 id="<?= $escaper->escapeHtmlAttr($titleId) ?>" class="nebula-widget-card-title"><?= $escaper->escapeHtml(__('Top products')) ?></h2>
+        <p class="nebula-widget-card-period"><?= $escaper->escapeHtml(__('Last %1 days', $scope->getPeriodDays())) ?></p>
+    </div>
+    <?php if ($products === []) : ?>
+        <p class="nebula-widget-card-empty"><?= $escaper->escapeHtml(__('No products sold in this period.')) ?></p>
+    <?php else : ?>
+        <ol class="nebula-sales-list has-initials">
+            <?php foreach ($products as $product) : ?>
+                <li class="nebula-sales-row">
+                    <span class="nebula-sales-initial" aria-hidden="true"><?= $escaper->escapeHtml($product['initial']) ?></span>
+                    <span class="nebula-sales-name">
+                        <?= $escaper->escapeHtml($product['name']) ?>
+                        <span class="nebula-sales-detail"><?= $escaper->escapeHtml($product['sku']) ?></span>
+                    </span>
+                    <span class="nebula-sales-amount">
+                        <?= $escaper->escapeHtml($product['amount']) ?>
+                        <span class="nebula-sales-detail"><?= $escaper->escapeHtml($product['sold']) ?></span>
+                    </span>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+        <p class="nebula-widget-card-note"><?= $escaper->escapeHtml(__('Most sold first. Amounts include tax and are before discounts, so they do not add up to total sales.')) ?></p>
+    <?php endif; ?>
+</section>

@@ -1,0 +1,39 @@
+<?php
+/**
+ * Total sales of a period per store view. Works on any admin page, with or without the scope bar.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+$storeSales = $block->getData('view_model');
+if (!$storeSales instanceof \Nebula\Theme\ViewModel\Dashboard\StoreSales) {
+    return;
+}
+$scope = $storeSales->getScope($block);
+$stores = $storeSales->getStores($scope);
+if ($stores === null) {
+    return;
+}
+$titleId = $block->getNameInLayout() . '.title';
+?>
+<section class="nebula-widget-card" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>">
+    <div class="nebula-widget-card-header">
+        <h2 id="<?= $escaper->escapeHtmlAttr($titleId) ?>" class="nebula-widget-card-title"><?= $escaper->escapeHtml(__('Total sales by store view')) ?></h2>
+        <p class="nebula-widget-card-period"><?= $escaper->escapeHtml(__('Last %1 days', $scope->getPeriodDays())) ?></p>
+    </div>
+    <?php if ($stores === []) : ?>
+        <p class="nebula-widget-card-empty"><?= $escaper->escapeHtml(__('No sales in this period.')) ?></p>
+    <?php else : ?>
+        <ul class="nebula-sales-list">
+            <?php foreach ($stores as $store) : ?>
+                <li class="nebula-sales-row">
+                    <span class="nebula-sales-name"><?= $escaper->escapeHtml($store['name']) ?></span>
+                    <span class="nebula-sales-amount"><?= $escaper->escapeHtml($store['amount']) ?></span>
+                    <svg class="nebula-sales-bar" aria-hidden="true"><rect width="<?= (float) $store['width'] ?>%"></rect></svg>
+                    <span class="nebula-sales-amount nebula-sales-detail"><?= $escaper->escapeHtml($store['share']) ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</section>
