@@ -1,6 +1,6 @@
 {
   "id": "cms_block_edit_tabs",
-  "acl": "Magento_Cms::save",
+  "acl": "Magento_Cms::block",
   "dataSource": {
     "provider": "cms_block.form",
     "config": {

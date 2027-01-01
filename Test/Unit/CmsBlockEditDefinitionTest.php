@@ -8,7 +8,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A new CMS block starts as in core: enabled and on all store views.
+ * The CMS block form asks for core's block right, and a new block starts as in core: enabled and on all
+ * store views.
  */
 class CmsBlockEditDefinitionTest extends TestCase
 {
@@ -39,13 +40,29 @@ class CmsBlockEditDefinitionTest extends TestCase
     }
 
     /**
+     * Core's block controllers all ask for `Magento_Cms::block`. `Magento_Cms::save` is the right to save pages.
+     */
+    #[DataProvider('definitions')]
+    public function testTheFormAsksForTheBlockRight(string $id): void
+    {
+        self::assertSame('Magento_Cms::block', $this->definition($id)['acl']);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function generalField(string $id, string $key): array
     {
-        $file = dirname(__DIR__, 2) . '/view/adminhtml/form/' . $id . '.json';
-        $definition = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+        return $this->definition($id)['fieldsets']['general']['fields'][$key];
+    }
 
-        return $definition['fieldsets']['general']['fields'][$key];
+    /**
+     * @return array<string, mixed>
+     */
+    private function definition(string $id): array
+    {
+        $file = dirname(__DIR__, 2) . '/view/adminhtml/form/' . $id . '.json';
+
+        return json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
     }
 }

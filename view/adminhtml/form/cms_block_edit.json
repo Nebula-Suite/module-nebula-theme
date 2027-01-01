@@ -1,6 +1,6 @@
 {
   "id": "cms_block_edit",
-  "acl": "Magento_Cms::save",
+  "acl": "Magento_Cms::block",
   "route": "cms_block_edit",
   "replaces": "cms_block_form",
   "dataSource": {
