@@ -71,16 +71,19 @@ class StockFields implements ArgumentInterface
      */
     public function getSourcePanelConfig(array $rows): array
     {
+        $selectable = $this->sourceItemRows->selectableSources();
+        $names = array_column($selectable, 'name', 'code');
+
         return [
             'assigned' => array_map(static fn (array $row): array => [
                 'source_code' => (string) $row['source_code'],
-                'name' => (string) ($row['name'] ?? $row['source_code']),
+                'name' => (string) ($row['name'] ?? $names[$row['source_code']] ?? $row['source_code']),
                 'quantity' => (float) ($row['quantity'] ?? 0),
                 'status' => (int) ($row['status'] ?? 1),
                 'notify_stock_qty' => $row['notify_stock_qty'] ?? null,
                 'notify_use_default' => (string) ($row['notify_stock_qty_use_default'] ?? '1') === '1',
             ], $rows),
-            'selectable' => $this->sourceItemRows->selectableSources(),
+            'selectable' => $selectable,
             'notifyDefault' => $this->sourceItemRows->notifyDefault(),
         ];
     }

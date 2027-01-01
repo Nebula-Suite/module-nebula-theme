@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Nebula\Theme\Model\Product\RefusedNewProduct;
+
 /** @var \Magento\Framework\View\Element\Template $block */
 /** @var \Nebula\Theme\ViewModel\StockFields $viewModel */
 
@@ -21,13 +23,18 @@ if (!$viewModel->canEdit()) {
 $entity = $block->getData('entity');
 $formBlock = $block->getData('form_block');
 
-$stockItem = $viewModel->getStockItem(($entity && $entity->getId()) ? (int) $entity->getId() : null);
+$stockItem = $viewModel->getStockItem(($entity && $entity->getId()) ? (int) $entity->getId() : null)
+    ?? $entity?->getData(RefusedNewProduct::STOCK_ITEM);
 
-$qty = $stockItem ? (float) $stockItem->getQty() : 0;
+// Null unless a refused save posted the number empty: it stays empty, where the stock item reads 0.
+$emptied = static fn (string $key): ?string => $entity?->getData(RefusedNewProduct::STOCK_ITEM)?->getData($key) === '' ? '' : null;
+
+$qty = $emptied('qty') ?? ($stockItem ? (float) $stockItem->getQty() : 0);
 $isInStock = $stockItem ? (int) $stockItem->getIsInStock() : 1;
 $isQtyProduct = $formBlock ? $formBlock->isQtyProduct() : true;
 $typeId = (string) (($formBlock ? $formBlock->getFieldValue('type_id') : null) ?? 'simple');
-$sourceRows = $viewModel->getSourceRows($typeId, ($entity && $entity->getId()) ? (string) $entity->getSku() : null);
+$sourceRows = $entity?->getData(RefusedNewProduct::SOURCE_ROWS)
+    ?? $viewModel->getSourceRows($typeId, ($entity && $entity->getId()) ? (string) $entity->getSku() : null);
 
 // Advanced inventory config — values come from the stock item; config defaults
 // from the StockFields ViewModel. Each entry: current value, useConfig flag,
@@ -35,14 +42,14 @@ $sourceRows = $viewModel->getSourceRows($typeId, ($entity && $entity->getId()) ?
 $cfg = static fn (string $path): string => $viewModel->getConfigValue($path);
 $advancedConfig = json_encode([
     'manageStock'        => ['value' => $stockItem ? (int) $stockItem->getManageStock() : 1, 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigManageStock() : true, 'configDefault' => (int) $cfg('cataloginventory/item_options/manage_stock')],
-    'minQty'             => ['value' => $stockItem ? (float) $stockItem->getMinQty() : 0, 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigMinQty() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/min_qty')],
+    'minQty'             => ['value' => $emptied('min_qty') ?? ($stockItem ? (float) $stockItem->getMinQty() : 0), 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigMinQty() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/min_qty')],
     // Min Qty in Cart can be configured per customer group (a serialized list), which is not one number to post.
-    'minSaleQty'         => ['value' => $stockItem ? (float) $stockItem->getMinSaleQty() : 1, 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigMinSaleQty() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/min_sale_qty'), 'configPosts' => is_numeric($cfg('cataloginventory/item_options/min_sale_qty'))],
-    'maxSaleQty'         => ['value' => $stockItem ? (float) $stockItem->getMaxSaleQty() : 10000, 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigMaxSaleQty() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/max_sale_qty')],
+    'minSaleQty'         => ['value' => $emptied('min_sale_qty') ?? ($stockItem ? (float) $stockItem->getMinSaleQty() : 1), 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigMinSaleQty() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/min_sale_qty'), 'configPosts' => is_numeric($cfg('cataloginventory/item_options/min_sale_qty'))],
+    'maxSaleQty'         => ['value' => $emptied('max_sale_qty') ?? ($stockItem ? (float) $stockItem->getMaxSaleQty() : 10000), 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigMaxSaleQty() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/max_sale_qty')],
     'backorders'         => ['value' => $stockItem ? (int) $stockItem->getBackorders() : 0, 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigBackorders() : true, 'configDefault' => (int) $cfg('cataloginventory/item_options/backorders')],
-    'notifyStockQty'     => ['value' => $stockItem ? (float) $stockItem->getNotifyStockQty() : 1, 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigNotifyStockQty() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/notify_stock_qty')],
+    'notifyStockQty'     => ['value' => $emptied('notify_stock_qty') ?? ($stockItem ? (float) $stockItem->getNotifyStockQty() : 1), 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigNotifyStockQty() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/notify_stock_qty')],
     'enableQtyIncrements' => ['value' => $stockItem ? (int) $stockItem->getEnableQtyIncrements() : 0, 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigEnableQtyInc() : true, 'configDefault' => (int) $cfg('cataloginventory/item_options/enable_qty_increments')],
-    'qtyIncrements'      => ['value' => $stockItem ? (float) $stockItem->getQtyIncrements() : 1, 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigQtyIncrements() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/qty_increments')],
+    'qtyIncrements'      => ['value' => $emptied('qty_increments') ?? ($stockItem ? (float) $stockItem->getQtyIncrements() : 1), 'useConfig' => $stockItem ? (bool) $stockItem->getUseConfigQtyIncrements() : true, 'configDefault' => (float) $cfg('cataloginventory/item_options/qty_increments')],
     'isQtyDecimal'       => ['value' => $stockItem ? (int) $stockItem->getIsQtyDecimal() : 0],
     'isDecimalDivided'   => ['value' => $stockItem ? (int) $stockItem->getIsDecimalDivided() : 0],
 ], JSON_HEX_APOS | JSON_HEX_QUOT);

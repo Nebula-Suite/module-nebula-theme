@@ -18,6 +18,7 @@
     "identifierParam": "id",
     "fieldPrefix": "product",
     "hiddenParams": ["type", "set", "store"],
+    "hiddenInputs": { "nebula_new_product": "nebula_new_product" },
     "buttons": [
       { "label": "Save & New", "saveBack": "new", "showWhen": "always", "acl": "Magento_Catalog::products" },
       { "label": "Save & Duplicate", "saveBack": "duplicate", "acl": "Magento_Catalog::products" }

@@ -421,6 +421,8 @@
     <type name="Magento\Catalog\Controller\Adminhtml\Product\Save">
         <plugin name="nebula_preserve_unrendered_product_sections"
                 type="Nebula\Theme\Plugin\Catalog\PreserveUnrenderedProductSections"/>
+        <plugin name="nebula_settle_refused_product_input"
+                type="Nebula\Theme\Plugin\Catalog\SettleRefusedProductInput"/>
     </type>
     <type name="Magento\Catalog\Controller\Adminhtml\Product\Initialization\Helper\AttributeFilter">
         <plugin name="nebula_keep_store_defaults_unwritten"

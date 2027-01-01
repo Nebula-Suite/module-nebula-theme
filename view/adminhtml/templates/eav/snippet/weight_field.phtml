@@ -23,7 +23,8 @@ if ($formBlock && $formBlock->isCompositeProduct()) {
 
 $weight = $entity ? $entity->getData('weight') : null;
 // Core converts simple and virtual on this switch, so it follows the type, as core's own form does.
-$hasWeight = $entity ? (bool) $entity->getTypeInstance()->hasWeight() : true;
+// Only a product back from a refused save carries the switch itself.
+$hasWeight = $entity ? (bool) ($entity->getData('product_has_weight') ?? $entity->getTypeInstance()->hasWeight()) : true;
 
 $weightUnit = $viewModel->getWeightUnit();
 

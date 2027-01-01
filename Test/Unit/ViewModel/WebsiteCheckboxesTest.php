@@ -8,6 +8,7 @@ use Magento\Catalog\Model\Product;
 use Magento\Store\Api\Data\WebsiteInterface;
 use Magento\Store\Api\WebsiteRepositoryInterface;
 use Magento\Store\Model\StoreManagerInterface;
+use Nebula\Theme\Model\Product\RefusedNewProduct;
 use Nebula\Theme\ViewModel\WebsiteCheckboxes;
 use PHPUnit\Framework\TestCase;
 
@@ -42,6 +43,15 @@ class WebsiteCheckboxesTest extends TestCase
         self::assertSame([], $this->viewModel([1, 2], 1)->getCheckedWebsiteIds($this->product(42, [])));
     }
 
+    /** After a refused save the default website must not tick itself again. */
+    public function testAProductBackFromARefusedSaveKeepsWhatWasTicked(): void
+    {
+        $viewModel = $this->viewModel([1, 2], 1);
+
+        self::assertSame([2], $viewModel->getCheckedWebsiteIds($this->product(null, [2], true)));
+        self::assertSame([], $viewModel->getCheckedWebsiteIds($this->product(null, [], true)));
+    }
+
     /**
      * @param list<int> $websiteIds
      */
@@ -67,11 +77,12 @@ class WebsiteCheckboxesTest extends TestCase
     /**
      * @param list<int> $websiteIds
      */
-    private function product(?int $id, array $websiteIds): Product
+    private function product(?int $id, array $websiteIds, bool $refused = false): Product
     {
         $product = $this->createStub(Product::class);
         $product->method('getId')->willReturn($id);
         $product->method('getWebsiteIds')->willReturn($websiteIds);
+        $product->method('getData')->willReturnMap([[RefusedNewProduct::FLAG, null, $refused ?: null]]);
 
         return $product;
     }

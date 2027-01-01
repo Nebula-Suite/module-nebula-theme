@@ -111,4 +111,20 @@ class StockFieldsSourceRowsTest extends TestCase
         self::assertSame(1, $rows[0]['status']);
         self::assertSame('1', $rows[0]['notify_stock_qty_use_default']);
     }
+
+    public function testARowBackFromARefusedSaveShowsTheNameOfItsSource(): void
+    {
+        $sourceRows = $this->createStub(SourceItemRows::class);
+        $sourceRows->method('selectableSources')->willReturn([['code' => 'wh2', 'name' => 'Warehouse 2']]);
+        $viewModel = new StockFields(
+            $this->createStub(StockRegistryInterface::class),
+            $this->createStub(ScopeConfigInterface::class),
+            $sourceRows,
+            $this->createStub(FieldAclGuard::class)
+        );
+
+        $assigned = $viewModel->getSourcePanelConfig([['source_code' => 'wh2'], ['source_code' => 'gone']])['assigned'];
+
+        self::assertSame(['Warehouse 2', 'gone'], array_column($assigned, 'name'));
+    }
 }

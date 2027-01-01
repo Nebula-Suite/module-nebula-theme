@@ -11,6 +11,7 @@ use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
 use Magento\Eav\Model\Config as EavConfig;
 use Magento\Framework\App\RequestInterface;
 use Nebula\Component\Api\V1\FormDataProviderInterface;
+use Nebula\Theme\Model\Product\RefusedNewProduct;
 
 class ProductFormProvider implements FormDataProviderInterface
 {
@@ -18,7 +19,8 @@ class ProductFormProvider implements FormDataProviderInterface
         private readonly ProductRepositoryInterface $productRepository,
         private readonly RequestInterface $request,
         private readonly EavConfig $eavConfig,
-        private readonly ProductFactory $productFactory
+        private readonly ProductFactory $productFactory,
+        private readonly RefusedNewProduct $refusedNewProduct
     ) {
     }
 
@@ -53,7 +55,12 @@ class ProductFormProvider implements FormDataProviderInterface
             // render their empty state and offer the control that fills it.
             $product = $this->productFactory->create();
             $product->addData($data);
+            $data += $this->refusedNewProduct->restoreTo($product);
             $data['_entity'] = $product;
+            $data[RefusedNewProduct::CONTEXT_FIELD] = $this->refusedNewProduct->context(
+                $data['type_id'],
+                $data['attribute_set_id']
+            );
 
             return $data;
         }

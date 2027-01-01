@@ -34,6 +34,7 @@
         "is_active": {
           "label": "Enable Block",
           "type": "toggle",
+          "default": "1",
           "position": 30
         },
         "store_id": {

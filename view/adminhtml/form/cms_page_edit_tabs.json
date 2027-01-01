@@ -35,6 +35,7 @@
         "is_active": {
           "label": "Enable Page",
           "type": "toggle",
+          "default": "1",
           "position": 30
         },
         "store_id": {

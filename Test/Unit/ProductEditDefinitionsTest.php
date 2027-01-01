@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nebula\Theme\Test\Unit;
 
 use Nebula\Form\Model\Field\EavFieldRenderer;
+use Nebula\Theme\Model\Product\RefusedNewProduct;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -65,6 +66,18 @@ class ProductEditDefinitionsTest extends TestCase
         foreach (['catalog_product_edit', 'catalog_product_edit_tabs'] as $id) {
             $section = $this->findSection($this->definitions()[$id] ?? [], 'configurable_pricing');
             self::assertSame(['price', 'tax_class_id'], $section['fields'] ?? null, $id);
+        }
+    }
+
+    /** Without the marker in the post, the input of a refused save cannot be matched to the form and is dropped. */
+    public function testBothProductLayoutsPostWhichNewProductTheyAre(): void
+    {
+        foreach (['catalog_product_edit', 'catalog_product_edit_tabs'] as $id) {
+            self::assertSame(
+                RefusedNewProduct::CONTEXT_FIELD,
+                $this->definitions()[$id]['settings']['hiddenInputs'][RefusedNewProduct::CONTEXT_FIELD] ?? null,
+                $id
+            );
         }
     }
 

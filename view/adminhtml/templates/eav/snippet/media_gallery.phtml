@@ -198,6 +198,10 @@ $configJson = json_encode([
 
                     <!-- Hidden fields -->
                     <input type="hidden" :name="'product[media_gallery][images][' + postKey(img) + '][file]'" :value="img.file">
+                    <?php /* Core drops a picture without it when it refuses the save again. */ ?>
+                    <template x-if="img.new_file">
+                        <input type="hidden" :name="'product[media_gallery][images][' + postKey(img) + '][new_file]'" :value="img.new_file">
+                    </template>
                     <input type="hidden" :name="'product[media_gallery][images][' + postKey(img) + '][media_type]'" :value="img.media_type || 'image'">
                     <template x-for="[field, value] in Object.entries(img.video || {})" :key="field">
                         <input type="hidden" :name="'product[media_gallery][images][' + postKey(img) + '][' + field + ']'" :value="value ?? ''">

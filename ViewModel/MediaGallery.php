@@ -72,10 +72,16 @@ class MediaGallery implements ArgumentInterface
         $imagesData = [];
         foreach ($existingImages as $img) {
             $filePath = (string) ($img['file'] ?? '');
-            $thumbUrl = $this->resolveThumbUrl($entity, $filePath);
+            // Set only on a picture back from a refused save. Its path came from the request, so it is linked
+            // and never resized, which would write a copy of the file it names.
+            $newFile = $img['new_file'] ?? null;
+            $thumbUrl = $newFile === null
+                ? $this->resolveThumbUrl($entity, $filePath)
+                : $this->mediaConfig->getMediaUrl($filePath);
             $imagesData[] = [
                 'value_id' => $img['value_id'] ?? null,
                 'file' => $filePath,
+                'new_file' => $newFile,
                 'url' => $thumbUrl,
                 'label' => (string) ($img['label'] ?? ''),
                 'position' => (int) ($img['position'] ?? 0),

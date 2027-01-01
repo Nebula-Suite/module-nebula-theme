@@ -6,6 +6,7 @@ namespace Nebula\Theme\ViewModel;
 
 use Magento\Catalog\Model\Product;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
+use Nebula\Theme\Model\Product\RefusedNewProduct;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -42,6 +43,10 @@ class RelatedProducts implements ArgumentInterface
             return [];
         }
 
+        if ($entity->getData(RefusedNewProduct::FLAG)) {
+            return $this->rows($entity->getData(RefusedNewProduct::LINKS)[$linkType] ?? []);
+        }
+
         try {
             $collection = $entity->$method();
             $collection->addAttributeToSelect(['name', 'sku', 'price', 'thumbnail', 'small_image']);
@@ -72,8 +77,17 @@ class RelatedProducts implements ArgumentInterface
             return [];
         }
 
+        return $this->rows($collection);
+    }
+
+    /**
+     * @param iterable<Product> $linked
+     * @return list<array{id: int, sku: string, name: string, price: float|null, thumbnail: string}>
+     */
+    private function rows(iterable $linked): array
+    {
         $products = [];
-        foreach ($collection as $product) {
+        foreach ($linked as $product) {
             $products[] = [
                 'id' => (int) $product->getId(),
                 'sku' => (string) $product->getSku(),

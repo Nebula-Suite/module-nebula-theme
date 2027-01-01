@@ -8,12 +8,14 @@ use Magento\Backend\Model\UrlInterface;
 use Magento\CatalogInventory\Model\Configuration as StockConfiguration;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\AuthorizationInterface;
 use Magento\Sales\Model\Order;
 use Nebula\Core\Api\V1\BriefScopeInterface;
 
 /**
  * Products at or under their notify quantity, ordered by how many days of stock are
- * left at the period's sales rate. Reads cataloginventory_stock_item, which MSI keeps
+ * left at the period's sales rate. Without the sales right no order is read, so rows
+ * carry no rate and are ordered by quantity. Reads cataloginventory_stock_item, which MSI keeps
  * in step for the default source; per-source stock is a follow-up.
  */
 class LowStockProvider extends AbstractProvider
@@ -21,11 +23,13 @@ class LowStockProvider extends AbstractProvider
     protected const SORT_ORDER = 40;
     private const LIMIT = 5;
     private const CANDIDATES = 50;
+    private const ACL_SALES = 'Magento_Sales::sales';
 
     public function __construct(
         ResourceConnection $resource,
         UrlInterface $url,
         private readonly ScopeConfigInterface $scopeConfig,
+        private readonly AuthorizationInterface $authorization,
         ?int $sortOrder = null
     ) {
         parent::__construct($resource, $url, $sortOrder);
@@ -82,7 +86,8 @@ class LowStockProvider extends AbstractProvider
         }
 
         $ids = array_map(static fn (array $row): int => (int) $row['product_id'], $candidates);
-        $sold = $this->soldPerProduct($scope, $ids);
+        $showSales = $this->authorization->isAllowed(self::ACL_SALES);
+        $sold = $showSales ? $this->soldPerProduct($scope, $ids) : [];
         $days = max(1, $scope->getPeriodDays());
 
         $rows = [];
@@ -90,19 +95,22 @@ class LowStockProvider extends AbstractProvider
             $id = (int) $row['product_id'];
             $qty = max(0.0, (float) $row['qty']);
             $perDay = ($sold[$id]['qty'] ?? 0.0) / $days;
-            $rows[] = [
+            $result = [
                 'sort' => $perDay > 0 ? $qty / $perDay : PHP_FLOAT_MAX,
                 'label' => (string) ($sold[$id]['name'] ?? $row['sku']),
                 'value' => (string) __('%1 left', $this->count($qty)),
-                'detail' => $perDay > 0
-                    ? (string) __('sells %1 a day, about %2 days left', round($perDay, 1), $this->count(floor($qty / $perDay)))
-                    : (string) __('no sales this period'),
                 'status' => $qty <= 0 ? 'err' : 'warn',
                 'action' => [
                     'label' => (string) __('Open product'),
                     'url' => $this->url->getUrl('catalog/product/edit', ['id' => $id]),
                 ],
             ];
+            if ($showSales) {
+                $result['detail'] = $perDay > 0
+                    ? (string) __('sells %1 a day, about %2 days left', round($perDay, 1), $this->count(floor($qty / $perDay)))
+                    : (string) __('no sales this period');
+            }
+            $rows[] = $result;
         }
         usort($rows, static fn (array $a, array $b): int => $a['sort'] <=> $b['sort']);
 

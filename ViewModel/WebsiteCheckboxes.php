@@ -9,6 +9,7 @@ use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Store\Api\Data\WebsiteInterface;
 use Magento\Store\Api\WebsiteRepositoryInterface;
 use Magento\Store\Model\StoreManagerInterface;
+use Nebula\Theme\Model\Product\RefusedNewProduct;
 
 /**
  * ViewModel for the `website_checkboxes` snippet. Exposes the configured
@@ -25,7 +26,8 @@ class WebsiteCheckboxes implements ArgumentInterface
     /**
      * The websites ticked on open. A saved product shows its own. A new one also gets the default website,
      * or the only website when there is one and nothing else is ticked, as core's `Websites` modifier does
-     * (`getFieldsForFieldset()`, `setDefaultWebsiteIdIfNoneAreSelected()`).
+     * (`getFieldsForFieldset()`, `setDefaultWebsiteIdIfNoneAreSelected()`). One back from a refused save shows what
+     * was ticked.
      *
      * @return list<int>
      */
@@ -33,7 +35,7 @@ class WebsiteCheckboxes implements ArgumentInterface
     {
         $stored = $entity !== null && method_exists($entity, 'getWebsiteIds') ? $entity->getWebsiteIds() : [];
         $checked = array_map('intval', (array) $stored);
-        if ($entity !== null && $entity->getId()) {
+        if ($entity !== null && ($entity->getId() || $entity->getData(RefusedNewProduct::FLAG))) {
             return array_values(array_unique($checked));
         }
 
