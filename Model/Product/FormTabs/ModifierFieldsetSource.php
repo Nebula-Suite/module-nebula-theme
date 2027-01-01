@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Model\Product\FormTabs;
 
-use Magento\Framework\Module\Dir\ReverseResolver;
 use Magento\Ui\DataProvider\Modifier\PoolInterface;
-use ReflectionClass;
 use Throwable;
 
 /**
@@ -21,11 +19,11 @@ class ModifierFieldsetSource implements FieldsetSourceInterface
 
     /**
      * @param \Magento\Ui\DataProvider\Modifier\PoolInterface $pool
-     * @param \Magento\Framework\Module\Dir\ReverseResolver $reverseResolver
+     * @param \Nebula\Theme\Model\Product\FormTabs\ModuleOf $moduleOf
      */
     public function __construct(
         private readonly PoolInterface $pool,
-        private readonly ReverseResolver $reverseResolver
+        private readonly ModuleOf $moduleOf
     ) {
     }
 
@@ -36,7 +34,7 @@ class ModifierFieldsetSource implements FieldsetSourceInterface
     {
         $found = [];
         foreach ($this->pool->getModifiersInstances() as $modifier) {
-            $module = $this->moduleOf($modifier);
+            $module = $this->moduleOf->modifier($modifier);
             if ($module === null) {
                 continue;
             }
@@ -56,20 +54,5 @@ class ModifierFieldsetSource implements FieldsetSourceInterface
         }
 
         return $found;
-    }
-
-    /**
-     * @param object $modifier
-     * @return string|null Null when the class lives in no registered module.
-     */
-    private function moduleOf(object $modifier): ?string
-    {
-        $class = new ReflectionClass($modifier);
-        if (str_ends_with($class->getName(), '\\Interceptor') && $class->getParentClass() !== false) {
-            $class = $class->getParentClass();
-        }
-        $file = $class->getFileName();
-
-        return $file === false ? null : $this->reverseResolver->getModuleName($file);
     }
 }

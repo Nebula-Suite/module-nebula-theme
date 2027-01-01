@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Nebula\Theme\Model\Product\FormTabs;
 
 /**
- * The fieldsets other modules add to core's product form that the Nebula product form does not render.
+ * The fieldsets other modules add to core's product form.
  *
  * Nebula replaces `product_form`, so every fieldset a third party module adds to it, in XML or from
- * a modifier, has no place on the page. Magento and Nebula modules are left out: their fieldsets
- * are covered by the Nebula form's own sections.
+ * a modifier, has no place on the page until {@see ModuleTabs} gives it one. Magento and Nebula
+ * modules are left out: their fieldsets are covered by the Nebula form's own sections.
  */
 class UnrenderedFieldsets
 {
@@ -47,9 +47,9 @@ class UnrenderedFieldsets
 
     /**
      * @param string $module
-     * @return bool
+     * @return bool Whether Nebula covers the module's fieldsets itself.
      */
-    private function isOwn(string $module): bool
+    public function isOwn(string $module): bool
     {
         foreach ($this->ownModulePrefixes as $prefix) {
             if (str_starts_with($module, $prefix)) {

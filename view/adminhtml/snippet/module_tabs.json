@@ -1,0 +1,4 @@
+{
+  "id": "module_tabs",
+  "template": "Nebula_Theme::eav/snippet/module_tabs.phtml"
+}

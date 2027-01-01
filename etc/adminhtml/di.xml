@@ -496,6 +496,11 @@
             <argument name="pool" xsi:type="object">Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\Pool</argument>
         </arguments>
     </type>
+    <type name="Nebula\Theme\Model\Product\FormTabs\FormReader">
+        <arguments>
+            <argument name="pool" xsi:type="object">Magento\Catalog\Ui\DataProvider\Product\Form\Modifier\Pool</argument>
+        </arguments>
+    </type>
     <type name="Nebula\Theme\Model\Product\FormTabs\UnrenderedFieldsets">
         <arguments>
             <argument name="sources" xsi:type="array">

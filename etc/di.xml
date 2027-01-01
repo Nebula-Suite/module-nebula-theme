@@ -66,6 +66,7 @@
                 <item name="category_products" xsi:type="string">Nebula\Theme\ViewModel\CategoryProducts</item>
                 <item name="category_tree" xsi:type="string">Nebula\Theme\ViewModel\CategoryTree</item>
                 <item name="media_gallery" xsi:type="string">Nebula\Theme\ViewModel\MediaGallery</item>
+                <item name="module_tabs" xsi:type="string">Nebula\Theme\ViewModel\ModuleTabs</item>
                 <item name="new_dates" xsi:type="string">Nebula\Theme\ViewModel\NewDates</item>
                 <item name="related_products" xsi:type="string">Nebula\Theme\ViewModel\RelatedProducts</item>
                 <!-- Upsell & cross-sell reuse related_products.phtml; the ViewModel

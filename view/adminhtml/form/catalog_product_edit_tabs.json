@@ -275,7 +275,9 @@
         {
           "id": "advanced_tab",
           "label": "Advanced",
-          "children": []
+          "children": [
+            { "id": "module_tabs", "type": "section", "renderer": "snippet.module_tabs" }
+          ]
         }
       ]
     }

@@ -222,7 +222,8 @@
           "renderer": "snippet.custom_options"
         }
       ]
-    }
+    },
+    { "id": "module_tabs", "type": "section", "renderer": "snippet.module_tabs" }
   ],
   "excludeGroups": ["image-management", "bundle-items", "autosettings", "advanced-pricing", "search-engine-optimization"],
   "overrides": {

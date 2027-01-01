@@ -1,0 +1,31 @@
+<?php
+
+/**
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+declare(strict_types=1);
+
+/** @var \Nebula\Theme\ViewModel\ModuleTabs $viewModel */
+$viewModel = $block->getData('view_model');
+/** @var \Nebula\Form\Block\EavForm $form */
+$form = $block->getData('form_block');
+
+foreach ($viewModel->getCarried() as $name => $value) : ?>
+    <input type="hidden" name="<?= $escaper->escapeHtmlAttr($name) ?>" value="<?= $escaper->escapeHtmlAttr($value) ?>">
+<?php endforeach;
+
+foreach ($viewModel->getTabs() as $tab) {
+    $fields = '';
+    foreach ($tab->fields as $field) {
+        $fields .= $form->getFieldRenderer()->renderPlain($field, $block->getLayout());
+    }
+    // phpcs:ignore Magento2.Security.XssTemplate -- both renderers escape what they print.
+    echo $form->getLayoutTreeRenderer()->panel(
+        $escaper->escapeHtml($tab->fieldset->label),
+        '<div class="nebula-panel-body"><div class="nebula-form-fields">' . $fields . '</div></div>',
+        true,
+        'module-' . $tab->fieldset->name
+    );
+}

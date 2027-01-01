@@ -12,6 +12,7 @@ use Magento\Ui\DataProvider\Modifier\PoolInterface;
 use Nebula\Theme\Model\Product\FormTabs\Fieldset;
 use Nebula\Theme\Model\Product\FormTabs\FieldsetSourceInterface;
 use Nebula\Theme\Model\Product\FormTabs\ModifierFieldsetSource;
+use Nebula\Theme\Model\Product\FormTabs\ModuleOf;
 use Nebula\Theme\Model\Product\FormTabs\UnrenderedFieldsets;
 use Nebula\Theme\Model\Product\FormTabs\XmlFieldsetSource;
 use PHPUnit\Framework\TestCase;
@@ -118,7 +119,7 @@ XML);
         $resolver = $this->createStub(ReverseResolver::class);
         $resolver->method('getModuleName')->willReturn($module);
 
-        return new ModifierFieldsetSource($pool, $resolver);
+        return new ModifierFieldsetSource($pool, new ModuleOf($resolver));
     }
 
     /**
