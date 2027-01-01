@@ -71,6 +71,13 @@
         />
     </type>
 
+    <type name="Magento\Review\Controller\Adminhtml\Product\NewAction">
+        <plugin
+            name="nebula_open_new_review_modal"
+            type="Nebula\Theme\Plugin\Review\RedirectNewReviewToModal"
+        />
+    </type>
+
     <type name="Magento\Customer\Api\GroupRepositoryInterface">
         <plugin
             name="nebula_record_last_saved_customer_group"

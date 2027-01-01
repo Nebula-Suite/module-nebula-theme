@@ -29,6 +29,7 @@ $ratings = $viewModel->getRatings();
 $modalConfigJson = json_encode([
     'postUrl' => $postUrl,
     'ratings' => $ratings,
+    'open' => $viewModel->isOpenRequested(),
 ], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
 ?>
 

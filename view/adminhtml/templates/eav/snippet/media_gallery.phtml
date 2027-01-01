@@ -27,6 +27,9 @@ $smallImage = $entity ? $entity->getData('small_image') : null;
 $thumbnail = $entity ? $entity->getData('thumbnail') : null;
 $swatchImage = $entity ? $entity->getData('swatch_image') : null;
 
+// Rendered inside each picture's row, where `img` and `replaceImage(img, { file, url })` are in scope.
+$imageActions = trim((string) $formBlock->getChildHtml('gallery_image_actions'));
+
 $imagesData = $viewModel->buildImagesData($entity, $existingImages);
 
 $configJson = json_encode([
@@ -111,7 +114,7 @@ $configJson = json_encode([
 
     <!-- Image list (drag to reorder) -->
     <div class="space-y-4" x-ref="imageList" :style="dragIndex !== null ? 'min-height:' + $refs.imageList.offsetHeight + 'px' : ''">
-        <template x-for="(img, index) in visibleImages" :key="img.file + '_' + index">
+        <template x-for="(img, index) in visibleImages" :key="rowKey(img)">
             <div class="nebula-media-row"
                  :class="{
                     'is-dragging': dragIndex === getRealIndex(img),
@@ -176,25 +179,31 @@ $configJson = json_encode([
                         </label>
                     </template>
 
-                    <!-- Row 3: Roles -->
+                    <!-- Row 3: Roles. x-effect, because Alpine sets a radio's :value only once and replaceImage() changes the file. -->
                     <div class="flex items-center gap-4 flex-wrap pt-1">
                         <label class="nebula-media-role">
-                            <input type="radio" name="product[image]" :value="img.file" :checked="img.file === baseImage" @change="pickRole('image', img.file)" class="nebula-checkbox">
+                            <input type="radio" name="product[image]" x-effect="$el.value = img.file" :checked="img.file === baseImage" @change="pickRole('image', img.file)" class="nebula-checkbox">
                             <?= $escaper->escapeHtml((string) __('Base')) ?>
                         </label>
                         <label class="nebula-media-role">
-                            <input type="radio" name="product[small_image]" :value="img.file" :checked="img.file === smallImage" @change="pickRole('small_image', img.file)" class="nebula-checkbox">
+                            <input type="radio" name="product[small_image]" x-effect="$el.value = img.file" :checked="img.file === smallImage" @change="pickRole('small_image', img.file)" class="nebula-checkbox">
                             <?= $escaper->escapeHtml((string) __('Small')) ?>
                         </label>
                         <label class="nebula-media-role">
-                            <input type="radio" name="product[thumbnail]" :value="img.file" :checked="img.file === thumbnailImage" @change="pickRole('thumbnail', img.file)" class="nebula-checkbox">
+                            <input type="radio" name="product[thumbnail]" x-effect="$el.value = img.file" :checked="img.file === thumbnailImage" @change="pickRole('thumbnail', img.file)" class="nebula-checkbox">
                             <?= $escaper->escapeHtml((string) __('Thumb')) ?>
                         </label>
                         <label class="nebula-media-role">
-                            <input type="radio" name="product[swatch_image]" :value="img.file" :checked="img.file === swatchImage" @change="pickRole('swatch_image', img.file)" class="nebula-checkbox">
+                            <input type="radio" name="product[swatch_image]" x-effect="$el.value = img.file" :checked="img.file === swatchImage" @change="pickRole('swatch_image', img.file)" class="nebula-checkbox">
                             <?= $escaper->escapeHtml((string) __('Swatch')) ?>
                         </label>
                     </div>
+
+                    <?php if ($imageActions !== '') : ?>
+                        <template x-if="(img.media_type || 'image') === 'image'">
+                            <div class="flex items-center gap-2 flex-wrap"><?= /* @noEscape */ $imageActions ?></div>
+                        </template>
+                    <?php endif; ?>
 
                     <!-- Hidden fields -->
                     <input type="hidden" :name="'product[media_gallery][images][' + postKey(img) + '][file]'" :value="img.file">

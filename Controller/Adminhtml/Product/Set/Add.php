@@ -42,6 +42,9 @@ class Add extends CoreAdd
         if ($block !== false) {
             $block->setData('form_id', 'catalog_product_set_add');
             $resultPage->addContent($block);
+            // The form header is this page's title. Removed here, not in layout XML, so that
+            // core's own action under the legacy theme keeps its heading.
+            $resultPage->getLayout()->unsetElement('page.title');
         }
 
         return $resultPage;

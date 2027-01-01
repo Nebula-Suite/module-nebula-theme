@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nebula\Theme\ViewModel\Review;
 
 use Magento\Backend\Model\UrlInterface;
+use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Data\Form\FormKey;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Review\Model\Review;
@@ -21,13 +22,22 @@ use Nebula\Theme\Model\Source\StoreView;
  */
 class NewReview implements ArgumentInterface
 {
+    /** Request parameter that shows the grid with the modal already open. */
+    public const OPEN_PARAM = 'new_review';
+
     public function __construct(
         private readonly UrlInterface $urlBuilder,
         private readonly FormKey $formKey,
         private readonly StoreView $storeViewSource,
         private readonly RatingCollectionFactory $ratingCollectionFactory,
         private readonly BaseCurrencySymbol $currencySymbol,
+        private readonly RequestInterface $request,
     ) {
+    }
+
+    public function isOpenRequested(): bool
+    {
+        return (bool) $this->request->getParam(self::OPEN_PARAM);
     }
 
     /**

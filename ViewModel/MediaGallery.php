@@ -83,6 +83,7 @@ class MediaGallery implements ArgumentInterface
                 'file' => $filePath,
                 'new_file' => $newFile,
                 'url' => $thumbUrl,
+                'source_url' => $this->mediaConfig->getMediaUrl($filePath),
                 'label' => (string) ($img['label'] ?? ''),
                 'position' => (int) ($img['position'] ?? 0),
                 'disabled' => (bool) ($img['disabled'] ?? false),

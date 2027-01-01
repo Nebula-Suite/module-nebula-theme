@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Test\Unit\ViewModel;
 
+use Magento\Catalog\Helper\Image;
 use Magento\Catalog\Helper\ImageFactory;
 use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\Product\Gallery\DefaultValueProcessor;
@@ -79,5 +80,28 @@ class MediaGalleryUseDefaultTest extends TestCase
         $storeView = $this->viewModel([self::IMAGE])->buildImagesData($this->product(1), [self::IMAGE])[0]['use_default'];
 
         self::assertSame(array_keys($default), array_keys($storeView));
+    }
+
+    public function testEveryImageCarriesItsFullSizeUrl(): void
+    {
+        $media = $this->createStub(MediaConfig::class);
+        $media->method('getMediaUrl')->willReturnCallback(static fn (string $file): string => 'full' . $file);
+        $helper = $this->createStub(Image::class);
+        foreach (['init', 'setImageFile', 'resize'] as $method) {
+            $helper->method($method)->willReturnSelf();
+        }
+        $helper->method('getUrl')->willReturn('thumbnail');
+        $images = $this->createStub(ImageFactory::class);
+        $images->method('create')->willReturn($helper);
+        $viewModel = new MediaGallery(
+            $media,
+            $images,
+            $this->createStub(ProductImageFormats::class),
+            $this->createStub(DefaultValueProcessor::class)
+        );
+
+        $data = $viewModel->buildImagesData($this->product(0), [self::IMAGE]);
+
+        self::assertSame(['thumbnail', 'full/m/a.jpg'], [$data[0]['url'], $data[0]['source_url']]);
     }
 }
