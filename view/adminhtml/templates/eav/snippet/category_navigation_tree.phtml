@@ -154,7 +154,10 @@ $treeConfig = json_encode([
             </div>
         </div>
         <div class="flex items-center gap-1.5" x-show="!sortMode">
-            <a href="<?= $escaper->escapeUrl($formBlock->getUrl('catalog/category/add')) ?>"
+            <?php // Core redirects an add without a parent to the default category's edit form. ?>
+            <a href="<?= $escaper->escapeUrl($formBlock->getUrl('catalog/category/add', [
+                'parent' => \Magento\Catalog\Model\Category::TREE_ROOT_ID,
+            ])) ?>"
                title="<?= $escaper->escapeHtmlAttr((string) __('Add a new root category')) ?>"
                class="nebula-btn nebula-btn--ghost nebula-btn--xs">
                 <svg width="12" height="12" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>

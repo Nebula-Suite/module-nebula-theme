@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nebula\Theme\Model\DashboardAction;
 
 use Magento\Backend\Model\UrlInterface;
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Review\Model\Review;
 use Magento\Review\Model\ResourceModel\Review\CollectionFactory;
@@ -20,7 +21,8 @@ class PendingReviewsAction implements DashboardActionProviderInterface
     public function __construct(
         private readonly CollectionFactory $collectionFactory,
         private readonly UrlInterface $url,
-        private readonly ModuleManager $moduleManager
+        private readonly ModuleManager $moduleManager,
+        private readonly AuthorizationInterface $authorization
     ) {
     }
 
@@ -35,6 +37,14 @@ class PendingReviewsAction implements DashboardActionProviderInterface
         // condition cannot be false on an install with an admin, and the pattern is worth keeping
         // where a reader will find it.
         if (!$this->moduleManager->isEnabled('Magento_Review')) {
+            return [];
+        }
+
+        // Either right opens the pending queue, as in Magento's own controller.
+        if (
+            !$this->authorization->isAllowed('Magento_Review::reviews_all')
+            && !$this->authorization->isAllowed('Magento_Review::pending')
+        ) {
             return [];
         }
 

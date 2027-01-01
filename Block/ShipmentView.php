@@ -49,6 +49,24 @@ class ShipmentView extends Template
             && $this->authorization->isAllowed('Magento_Sales::emails');
     }
 
+    /**
+     * Core's createLabel controller asks for the same right.
+     *
+     * @return bool
+     */
+    public function canManageShippingLabel(): bool
+    {
+        return $this->authorization->isAllowed('Magento_Sales::shipment');
+    }
+
+    public function getPrintLabelUrl(): string
+    {
+        return $this->getUrl(
+            'adminhtml/order_shipment/printLabel',
+            ['shipment_id' => $this->getShipment()?->getEntityId()]
+        );
+    }
+
     public function getEmailUrl(): string
     {
         return $this->getUrl('adminhtml/order_shipment/email', ['shipment_id' => $this->getShipment()?->getEntityId()]);

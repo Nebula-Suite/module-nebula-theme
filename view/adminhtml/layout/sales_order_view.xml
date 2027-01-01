@@ -52,6 +52,9 @@
                            name="nebula.order_view.actions.void"
                            template="Nebula_Theme::order/view/actions/void.phtml"/>
                     <block class="Nebula\Theme\Block\OrderView"
+                           name="nebula.order_view.actions.authorize"
+                           template="Nebula_Theme::order/view/actions/authorize.phtml"/>
+                    <block class="Nebula\Theme\Block\OrderView"
                            name="nebula.order_view.actions.accept_payment"
                            template="Nebula_Theme::order/view/actions/accept-payment.phtml"/>
                     <block class="Nebula\Theme\Block\OrderView"

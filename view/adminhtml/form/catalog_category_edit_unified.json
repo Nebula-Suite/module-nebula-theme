@@ -17,6 +17,7 @@
     "identifierField": "entity_id",
     "identifierParam": "id",
     "hiddenParams": ["store"],
+    "hiddenInputs": { "parent": "parent" },
     "sidebarRenderer": "snippet.category_navigation_tree",
     "template": "Nebula_Theme::eav/form-with-drawer.phtml"
   },

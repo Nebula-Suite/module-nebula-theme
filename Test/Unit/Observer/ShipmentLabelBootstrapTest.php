@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Test\Unit\Observer;
 
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\View\Layout\ProcessorInterface;
 use Magento\Framework\View\LayoutInterface;
@@ -57,12 +58,30 @@ class ShipmentLabelBootstrapTest extends TestCase
         $this->observerFor($update, true)->execute(new Observer(['layout' => $this->layoutFor($update)]));
     }
 
+    public function testItAddsTheHandleOnTheShipmentViewForARoleThatMayShip(): void
+    {
+        $update = $this->createMock(ProcessorInterface::class);
+        $update->method('getHandles')->willReturn(['adminhtml_order_shipment_view']);
+        $update->expects(self::once())->method('addHandle')->with(self::LABEL_HANDLE);
+
+        $this->observerFor($update, true)->execute(new Observer(['layout' => $this->layoutFor($update)]));
+    }
+
+    public function testItDoesNotAddTheHandleOnTheShipmentViewWithoutTheRight(): void
+    {
+        $update = $this->createMock(ProcessorInterface::class);
+        $update->method('getHandles')->willReturn(['adminhtml_order_shipment_view']);
+        $update->expects(self::never())->method('addHandle');
+
+        $this->observerFor($update, true, false)->execute(new Observer(['layout' => $this->layoutFor($update)]));
+    }
+
     public function testAnEventWithoutALayoutIsNotAnError(): void
     {
         $labels = $this->createStub(ShipmentLabels::class);
         $labels->method('canCreateShippingLabel')->willReturn(true);
 
-        (new ShipmentLabelBootstrap($labels))->execute(new Observer([]));
+        (new ShipmentLabelBootstrap($labels, $this->createStub(AuthorizationInterface::class)))->execute(new Observer([]));
 
         $this->expectNotToPerformAssertions();
     }
@@ -75,11 +94,17 @@ class ShipmentLabelBootstrapTest extends TestCase
         return $layout;
     }
 
-    private function observerFor(ProcessorInterface $update, bool $canCreateLabel): ShipmentLabelBootstrap
-    {
+    private function observerFor(
+        ProcessorInterface $update,
+        bool $canCreateLabel,
+        bool $mayShip = true
+    ): ShipmentLabelBootstrap {
         $labels = $this->createStub(ShipmentLabels::class);
         $labels->method('canCreateShippingLabel')->willReturn($canCreateLabel);
 
-        return new ShipmentLabelBootstrap($labels);
+        $authorization = $this->createStub(AuthorizationInterface::class);
+        $authorization->method('isAllowed')->willReturn($mayShip);
+
+        return new ShipmentLabelBootstrap($labels, $authorization);
     }
 }

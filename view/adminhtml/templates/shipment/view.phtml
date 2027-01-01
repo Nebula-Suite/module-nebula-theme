@@ -13,6 +13,7 @@ $order = $shipment->getOrder();
 $billing = $order?->getBillingAddress();
 $shipping = $order?->getShippingAddress();
 $comments = $shipment->getCommentsCollection();
+$canCreateLabel = $block->getData('shipmentLabels')->canCreateShippingLabel() && $block->canManageShippingLabel();
 ?>
 
 <div class="nebula-shipment-view">
@@ -41,6 +42,23 @@ $comments = $shipment->getCommentsCollection();
                         </svg>
                         <?= $escaper->escapeHtml(__('Send Tracking Information')) ?>
                     </button>
+                <?php endif; ?>
+                <?php if ($canCreateLabel) : ?>
+                    <?php // window.packaging is core's dialog; it exists once RequireJS has loaded it.?>
+                    <button type="button"
+                            class="nebula-btn nebula-btn--ghost"
+                            @click="const p = window.packaging; if (p) { p.setConfirmPackagingCallback(() => p.sendCreateLabelRequest()); p.setLabelCreatedCallback(() => window.location.reload()); p.showWindow(); }">
+                        <?= $escaper->escapeHtml(__('Create Shipping Label...')) ?>
+                    </button>
+                <?php endif; ?>
+                <?php if ($shipment->getShippingLabel()) : ?>
+                    <a href="<?= $escaper->escapeUrl($block->getPrintLabelUrl()) ?>"
+                       class="nebula-btn nebula-btn--ghost">
+                        <?= $escaper->escapeHtml(__('Print Shipping Label')) ?>
+                    </a>
+                <?php endif; ?>
+                <?php if ($shipment->getPackages()) : ?>
+                    <?= $block->getChildHtml('packages') ?>
                 <?php endif; ?>
                 <a href="<?= $escaper->escapeUrl($block->getBackUrl()) ?>"
                    class="nebula-btn nebula-btn--ghost">
@@ -79,6 +97,10 @@ $comments = $shipment->getCommentsCollection();
             <?php endif; ?>
         </div>
     </div>
+
+    <?php if ($canCreateLabel) : ?>
+        <div class="hidden"><?= /* @noEscape */ $block->getChildHtml('packaging') ?></div>
+    <?php endif; ?>
 
     <?= $block->getChildHtml('tracking') ?>
 

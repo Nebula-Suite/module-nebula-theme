@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Model\MenuBadge;
 
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Review\Model\Review;
 use Magento\Review\Model\ResourceModel\Review\CollectionFactory;
@@ -20,7 +21,8 @@ class PendingReviewsBadge implements MenuBadgeProviderInterface
 
     public function __construct(
         private readonly CollectionFactory $collectionFactory,
-        private readonly ModuleManager $moduleManager
+        private readonly ModuleManager $moduleManager,
+        private readonly AuthorizationInterface $authorization
     ) {
     }
 
@@ -39,6 +41,13 @@ class PendingReviewsBadge implements MenuBadgeProviderInterface
         // only worked example of guard-and-degrade, and six other call sites should copy this
         // shape rather than invent one. Do not delete it as dead, and do not trust it as active.
         if (!$this->moduleManager->isEnabled('Magento_Review')) {
+            return [];
+        }
+
+        if (
+            !$this->authorization->isAllowed('Magento_Review::reviews_all')
+            && !$this->authorization->isAllowed('Magento_Review::pending')
+        ) {
             return [];
         }
 

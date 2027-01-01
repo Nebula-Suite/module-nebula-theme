@@ -12,6 +12,7 @@ use Magento\GiftMessage\Helper\Message as GiftMessageHelper;
 use Magento\GiftMessage\Model\MessageFactory;
 use Magento\Framework\View\Element\Template\Context;
 use Magento\InventoryInStorePickupSalesApi\Model\IsStorePickupOrderInterface;
+use Magento\Paypal\Model\Adminhtml\Express;
 use Magento\Sales\Api\Data\OrderInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Helper\Reorder as ReorderHelper;
@@ -33,6 +34,7 @@ class OrderView extends Template
         private readonly GiftMessageHelper $giftMessageHelper,
         private readonly MessageFactory $giftMessageFactory,
         private readonly SalesConfig $salesConfig,
+        private readonly Express $paypalExpress,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -284,6 +286,31 @@ class OrderView extends Template
     public function getVoidPaymentUrl(): string
     {
         return $this->getUrl('sales/*/voidPayment', ['order_id' => $this->getOrder()?->getEntityId()]);
+    }
+
+    /**
+     * PayPal Express orders placed with the "Order" action that hold no authorisation yet, under the
+     * same conditions as core's Authorize button.
+     *
+     * @return bool
+     */
+    public function canAuthorizePayment(): bool
+    {
+        $order = $this->getOrder();
+        $payment = $order instanceof Order ? $order->getPayment() : null;
+
+        return $payment instanceof Order\Payment
+            && $this->authorization->isAllowed('Magento_Paypal::authorization')
+            && !$order->canUnhold()
+            && !$order->isPaymentReview()
+            && !$order->isCanceled()
+            && !in_array($order->getState(), [Order::STATE_COMPLETE, Order::STATE_CLOSED], true)
+            && $this->paypalExpress->isOrderAuthorizationAllowed($payment);
+    }
+
+    public function getAuthorizePaymentUrl(): string
+    {
+        return $this->getUrl('paypal/express/authorization', ['order_id' => $this->getOrder()?->getEntityId()]);
     }
 
     /**

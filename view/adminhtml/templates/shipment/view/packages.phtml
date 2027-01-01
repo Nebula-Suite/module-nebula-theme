@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+/** @var \Magento\Shipping\Block\Adminhtml\Order\Packaging $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+/** @var \Magento\Shipping\Helper\Carrier $carrierHelper */
+$carrierHelper = $block->getData('carrierHelper');
+$customs = $block->displayCustomsValue();
+?>
+<div x-data>
+    <button type="button" class="nebula-btn nebula-btn-ghost" @click="$refs.packages.showModal()">
+        <?= $escaper->escapeHtml(__('Show Packages')) ?>
+    </button>
+    <dialog x-ref="packages" class="nebula-modal" aria-labelledby="nebula-packages-title"
+            @click.self="$el.close()">
+        <div class="nebula-modal-frame relative w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="nebula-modal-head shrink-0">
+                <h2 id="nebula-packages-title" class="nebula-modal-title"><?= $escaper->escapeHtml(__('Packages')) ?></h2>
+            </div>
+            <div class="px-6 py-4 flex flex-col gap-4 overflow-y-auto">
+                <?php foreach ($block->getPackages() as $packageId => $package) : ?>
+                    <?php
+                    $params = new \Magento\Framework\DataObject($package['params']);
+                    $unit = $carrierHelper->getMeasureDimensionName($params->getDimensionUnits());
+                    $rows = [(string) __('Type') => $block->getContainerTypeByCode($params->getContainer())];
+                    if ($customs) {
+                        $rows[(string) __('Customs Value')] = $block->displayCustomsPrice($params->getCustomsValue());
+                    } else {
+                        $rows[(string) __('Total Weight')] = $params->getWeight() . ' '
+                            . $carrierHelper->getMeasureWeightName($params->getWeightUnits());
+                    }
+                    if ($params->getSize()) {
+                        $rows[(string) __('Size')] = ucfirst(strtolower((string) $params->getSize()));
+                    }
+                    foreach (['Length' => 'length', 'Width' => 'width', 'Height' => 'height'] as $label => $key) {
+                        $value = $params->getData($key);
+                        $rows[(string) __($label)] = $value === null || $value === '' ? '--' : $value . ' ' . $unit;
+                    }
+                    if ($params->getDeliveryConfirmation()) {
+                        $rows[(string) __('Signature Confirmation')]
+                            = $block->getDeliveryConfirmationTypeByCode($params->getDeliveryConfirmation());
+                    }
+                    if ($params->getContentType()) {
+                        $rows[(string) __('Contents')] = $params->getContentType() === 'OTHER'
+                            ? $params->getContentTypeOther()
+                            : $block->getContentTypeByCode($params->getContentType());
+                    }
+                    if ($params->getGirth()) {
+                        $rows[(string) __('Girth')] = $params->getGirth() . ' '
+                            . $carrierHelper->getMeasureDimensionName($params->getGirthDimensionUnits());
+                    }
+                    ?>
+                    <section>
+                        <h3 class="nebula-tree-heading mb-3 block">
+                            <?= $escaper->escapeHtml(__('Package') . ' ' . $packageId) ?>
+                        </h3>
+                        <dl class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
+                            <?php foreach ($rows as $label => $value) : ?>
+                                <div>
+                                    <dt class="nebula-info-label"><?= $escaper->escapeHtml($label) ?></dt>
+                                    <dd class="nebula-info-value"><?= $escaper->escapeHtml((string) $value) ?></dd>
+                                </div>
+                            <?php endforeach; ?>
+                        </dl>
+                        <div class="nebula-doc-table-scroll">
+                            <table class="nebula-doc-table">
+                                <thead>
+                                    <tr>
+                                        <th><?= $escaper->escapeHtml(__('Product')) ?></th>
+                                        <th><?= $escaper->escapeHtml(__('Weight')) ?></th>
+                                        <?php if ($customs) : ?>
+                                            <th><?= $escaper->escapeHtml(__('Customs Value')) ?></th>
+                                        <?php endif; ?>
+                                        <th><?= $escaper->escapeHtml(__('Qty Ordered')) ?></th>
+                                        <th><?= $escaper->escapeHtml(__('Qty')) ?></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($package['items'] as $item) : ?>
+                                        <tr>
+                                            <td><?= $escaper->escapeHtml($item['name']) ?></td>
+                                            <td><?= $escaper->escapeHtml((string) $item['weight']) ?></td>
+                                            <?php if ($customs) : ?>
+                                                <td><?= $escaper->escapeHtml($block->displayCustomsPrice($item['customs_value'])) ?></td>
+                                            <?php endif; ?>
+                                            <td><?= $escaper->escapeHtml((string) $block->getQtyOrderedItem($item['order_item_id'])) ?></td>
+                                            <td><?= $escaper->escapeHtml((string) ($item['qty'] * 1)) ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                <?php endforeach; ?>
+            </div>
+            <div class="flex justify-end gap-2 px-6 py-4">
+                <button type="button" class="nebula-btn nebula-btn-ghost" @click="$refs.packages.close()">
+                    <?= $escaper->escapeHtml(__('Close')) ?>
+                </button>
+                <a href="<?= $escaper->escapeUrl($block->getPrintButton()) ?>" class="nebula-btn nebula-btn-primary">
+                    <?= $escaper->escapeHtml(__('Print')) ?>
+                </a>
+            </div>
+        </div>
+    </dialog>
+</div>

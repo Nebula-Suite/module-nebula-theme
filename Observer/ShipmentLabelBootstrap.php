@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Nebula\Theme\Observer;
 
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Framework\View\LayoutInterface;
 use Nebula\Theme\ViewModel\ShipmentLabels;
 
 /**
- * Adds the RequireJS bootstrap back onto New Shipment, and only when the label popup needs it.
+ * Adds the RequireJS bootstrap back onto New Shipment and the shipment view, and only when the label
+ * popup needs it.
  *
  * New Shipment was the last screen in the admin still loading RequireJS on every visit. What it was
  * loading it for is core's packaging dialog, which is reachable only through the "Create Shipping
@@ -31,11 +33,13 @@ use Nebula\Theme\ViewModel\ShipmentLabels;
  */
 class ShipmentLabelBootstrap implements ObserverInterface
 {
-    private const TARGET_HANDLE = 'adminhtml_order_shipment_new';
+    private const NEW_HANDLE = 'adminhtml_order_shipment_new';
+    private const VIEW_HANDLE = 'adminhtml_order_shipment_view';
     private const LABEL_HANDLE = 'adminhtml_order_shipment_new_labels';
 
     public function __construct(
-        private readonly ShipmentLabels $shipmentLabels
+        private readonly ShipmentLabels $shipmentLabels,
+        private readonly AuthorizationInterface $authorization
     ) {
     }
 
@@ -47,7 +51,13 @@ class ShipmentLabelBootstrap implements ObserverInterface
         }
 
         $update = $layout->getUpdate();
-        if (!in_array(self::TARGET_HANDLE, $update->getHandles(), true)) {
+        $handles = $update->getHandles();
+        $isView = in_array(self::VIEW_HANDLE, $handles, true);
+        if (!$isView && !in_array(self::NEW_HANDLE, $handles, true)) {
+            return;
+        }
+
+        if ($isView && !$this->authorization->isAllowed('Magento_Sales::shipment')) {
             return;
         }
 
