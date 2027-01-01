@@ -21,5 +21,4 @@ $configJson = $escaper->escapeHtmlAttr(json_encode(
 ?>
 <div class="nebula-panel-plain p-3"
      x-data='nebulaRuleEditor(<?= $configJson ?>)'
-     x-init="init()"
      x-html="renderTree()"></div>
