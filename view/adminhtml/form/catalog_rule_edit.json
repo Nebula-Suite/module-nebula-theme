@@ -1,6 +1,6 @@
 {
   "id": "catalog_rule_edit",
-  "acl": "Magento_CatalogRule::promo",
+  "acl": "Magento_CatalogRule::promo_catalog",
   "route": "catalog_rule_promo_catalog_edit",
   "replaces": "catalog_rule_form",
   "dataSource": {

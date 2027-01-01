@@ -1,6 +1,6 @@
 {
   "id": "integration_edit",
-  "acl": "Magento_Integration::manage",
+  "acl": "Magento_Integration::integrations",
   "route": [
     "adminhtml_integration_new",
     "adminhtml_integration_edit"
