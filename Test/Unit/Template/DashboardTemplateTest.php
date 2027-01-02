@@ -8,7 +8,6 @@ use Magento\Backend\Model\Auth\Session;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\ObjectManagerInterface;
-use Nebula\Theme\ViewModel\HeaderDate;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -73,15 +72,11 @@ class DashboardTemplateTest extends TestCase
      */
     private function render(bool $canSeeSales = true): string
     {
-        $headerDate = $this->createStub(HeaderDate::class);
-        $headerDate->method('hour')->willReturn(9);
-
         $authorization = $this->createStub(AuthorizationInterface::class);
         $authorization->method('isAllowed')->willReturn($canSeeSales);
 
-        $block = new class ($headerDate, $authorization) {
+        $block = new class ($authorization) {
             public function __construct(
-                private readonly HeaderDate $headerDate,
                 private readonly AuthorizationInterface $authorization,
             ) {
             }
@@ -91,9 +86,9 @@ class DashboardTemplateTest extends TestCase
                 return $this->authorization;
             }
 
-            public function getData(string $key): ?HeaderDate
+            public function getData(string $key): mixed
             {
-                return $key === 'header_date' ? $this->headerDate : null;
+                return null;
             }
 
             public function getChildBlock(string $alias): bool

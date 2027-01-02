@@ -9,7 +9,7 @@ use Magento\Framework\Stdlib\DateTime\TimezoneInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 
 /**
- * The date pill and dashboard greeting in the admin, in the store's timezone and the admin user's interface locale.
+ * The date pill in the admin, in the store's timezone and the admin user's interface locale.
  */
 class HeaderDate implements ArgumentInterface
 {
@@ -39,17 +39,6 @@ class HeaderDate implements ArgumentInterface
     public function date(?\DateTimeInterface $at = null): string
     {
         return $this->format($at, \IntlDateFormatter::LONG);
-    }
-
-    /**
-     * The hour of the day, 0 to 23, on the store's clock.
-     *
-     * @param \DateTimeInterface|null $at Defaults to now.
-     * @return int
-     */
-    public function hour(?\DateTimeInterface $at = null): int
-    {
-        return (int) $this->format($at, \IntlDateFormatter::NONE, 'H');
     }
 
     /**

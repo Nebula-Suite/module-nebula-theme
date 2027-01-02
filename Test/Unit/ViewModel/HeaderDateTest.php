@@ -81,15 +81,4 @@ class HeaderDateTest extends TestCase
         self::assertSame('donderdag', $headerDate->day($at));
         self::assertSame('15 oktober 2026', $headerDate->date($at));
     }
-
-    /**
-     * 23:34 UTC is 01:34 in Amsterdam, so the dashboard must greet with the morning's hour, not 23.
-     */
-    public function testHourIsOnTheStoreClock(): void
-    {
-        $at = new \DateTimeImmutable('2026-10-14 23:34:58', new \DateTimeZone('UTC'));
-
-        self::assertSame(1, $this->headerDate('en_US')->hour($at));
-        self::assertSame(19, $this->headerDate('en_US', 'America/New_York')->hour($at));
-    }
 }
