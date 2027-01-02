@@ -72,6 +72,22 @@ class ShipmentView extends Template
         return $this->getUrl('adminhtml/order_shipment/email', ['shipment_id' => $this->getShipment()?->getEntityId()]);
     }
 
+    /**
+     * Core's button checks no right, its controller requires Magento_Sales::shipment.
+     *
+     * @return bool
+     */
+    public function canPrint(): bool
+    {
+        return $this->getShipment() !== null
+            && $this->authorization->isAllowed('Magento_Sales::shipment');
+    }
+
+    public function getPrintUrl(): string
+    {
+        return $this->getUrl('sales/shipment/print', ['shipment_id' => $this->getShipment()?->getEntityId()]);
+    }
+
     public function getFormKeyValue(): string
     {
         return $this->formKey->getFormKey();

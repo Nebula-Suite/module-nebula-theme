@@ -14,7 +14,27 @@
       "field": "entity_id",
       "direction": "desc"
     },
-    "massActions": false
+    "massActionIdField": "entity_id",
+    "massActions": [
+      {
+        "id": "print_packing_slips",
+        "label": "Print Packing Slips",
+        "url": "sales/shipment/pdfshipments",
+        "field": "selected",
+        "namespace": "sales_order_shipment_grid",
+        "acl": "Magento_Sales::shipment",
+        "download": true
+      },
+      {
+        "id": "print_shipping_labels",
+        "label": "Print Shipping Labels",
+        "url": "adminhtml/shipment/massPrintShippingLabel",
+        "field": "selected",
+        "namespace": "sales_order_shipment_grid",
+        "acl": "Magento_Sales::shipment",
+        "download": true
+      }
+    ]
   },
   "columns": {
     "entity_id": {

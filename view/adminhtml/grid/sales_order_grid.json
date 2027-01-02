@@ -19,7 +19,54 @@
       "field": "entity_id",
       "direction": "desc"
     },
-    "massActions": false,
+    "massActionIdField": "entity_id",
+    "massActions": [
+      {
+        "id": "print_invoices",
+        "label": "Print Invoices",
+        "url": "sales/order/pdfinvoices",
+        "field": "selected",
+        "namespace": "sales_order_grid",
+        "acl": "Magento_Sales::invoice",
+        "download": true
+      },
+      {
+        "id": "print_packing_slips",
+        "label": "Print Packing Slips",
+        "url": "sales/order/pdfshipments",
+        "field": "selected",
+        "namespace": "sales_order_grid",
+        "acl": "Magento_Sales::ship",
+        "download": true
+      },
+      {
+        "id": "print_credit_memos",
+        "label": "Print Credit Memos",
+        "url": "sales/order/pdfcreditmemos",
+        "field": "selected",
+        "namespace": "sales_order_grid",
+        "acl": "Magento_Sales::creditmemo",
+        "download": true
+      },
+      {
+        "id": "print_all",
+        "label": "Print All",
+        "url": "sales/order/pdfdocs",
+        "field": "selected",
+        "namespace": "sales_order_grid",
+        "acl": "Magento_Sales::actions_edit",
+        "download": true
+      },
+      {
+        "id": "print_shipping_labels",
+        "label": "Print Shipping Labels",
+        "url": "adminhtml/order_shipment/massPrintShippingLabel",
+        "field": "selected",
+        "namespace": "sales_order_grid",
+        "acl": "Magento_Sales::shipment",
+        "download": true
+      }
+    ],
     "addButton": {
       "label": "Create New Order",
       "url": "sales/order_create/start",

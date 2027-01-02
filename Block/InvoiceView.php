@@ -173,6 +173,22 @@ class InvoiceView extends Template
         return $order->canReviewPayment() || $order->canFetchPaymentReviewUpdate();
     }
 
+    /**
+     * Core's button checks no right, its controller requires Magento_Sales::sales_invoice.
+     *
+     * @return bool
+     */
+    public function canPrint(): bool
+    {
+        return $this->getInvoice() !== null
+            && $this->authorization->isAllowed('Magento_Sales::sales_invoice');
+    }
+
+    public function getPrintUrl(): string
+    {
+        return $this->getUrl('sales/invoice/print', ['invoice_id' => $this->getInvoice()?->getEntityId()]);
+    }
+
     public function getFormKeyValue(): string
     {
         return $this->formKey->getFormKey();

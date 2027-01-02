@@ -14,7 +14,18 @@
       "field": "entity_id",
       "direction": "desc"
     },
-    "massActions": false
+    "massActionIdField": "entity_id",
+    "massActions": [
+      {
+        "id": "print_credit_memos",
+        "label": "Print Credit Memos",
+        "url": "sales/creditmemo/pdfcreditmemos",
+        "field": "selected",
+        "namespace": "sales_order_creditmemo_grid",
+        "acl": "Magento_Sales::sales_creditmemo",
+        "download": true
+      }
+    ]
   },
   "columns": {
     "entity_id": {

@@ -14,7 +14,18 @@
       "field": "entity_id",
       "direction": "desc"
     },
-    "massActions": false
+    "massActionIdField": "entity_id",
+    "massActions": [
+      {
+        "id": "print_invoices",
+        "label": "Print Invoices",
+        "url": "sales/invoice/pdfinvoices",
+        "field": "selected",
+        "namespace": "sales_order_invoice_grid",
+        "acl": "Magento_Sales::sales_invoice",
+        "download": true
+      }
+    ]
   },
   "columns": {
     "entity_id": {
