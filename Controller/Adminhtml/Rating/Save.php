@@ -108,10 +108,11 @@ class Save extends AbstractRating implements HttpPostActionInterface
     private function persist(array $data, int $ratingId): int
     {
         $rating = $this->ratingFactory->create();
-        $stores = (array) $this->getRequest()->getParam('stores', []);
-        if (!in_array(0, $stores, true)) {
-            $stores[] = 0;
-        }
+        // Store ids are posted as strings; core inserts each one as is, so a second 0 breaks the unique key.
+        $stores = array_values(array_unique([
+            0,
+            ...array_map('intval', (array) $this->getRequest()->getParam('stores', [])),
+        ]));
 
         $position = (int) $this->getRequest()->getParam('position');
         $isActive = (bool) $this->getRequest()->getParam('is_active');

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Nebula\Theme\Test\Unit\Model\Source;
 
 use Magento\Store\Model\System\Store as SystemStore;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Nebula\Theme\Model\Source\StoreView;
@@ -117,5 +118,42 @@ class StoreViewTest extends TestCase
         $this->assertSame('Website Beta', $rows[4]['label']);
         $this->assertSame('Beta Group', $rows[5]['label']);
         $this->assertSame('Beta Store', $rows[6]['label']);
+    }
+
+    /**
+     * The storefront looks these records up by store view, and store 0 matches none of them.
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    public static function fieldsWithoutAll(): array
+    {
+        return [
+            'product review' => ['review_product_edit', 'details', 'stores'],
+            'review rating' => ['review_rating_edit', 'rating', 'stores'],
+        ];
+    }
+
+    #[DataProvider('fieldsWithoutAll')]
+    public function testReviewFormsOfferOnlyStoreViews(string $form, string $fieldset, string $name): void
+    {
+        $this->systemStore->method('getStoreValuesForForm')->willReturn([
+            ['label' => 'All Store Views', 'value' => 0],
+            ['label' => 'Main Website', 'value' => []],
+            ['label' => 'Main Website Store', 'value' => [
+                ['label' => 'English', 'value' => '1'],
+                ['label' => 'Dutch', 'value' => '2'],
+            ]],
+        ]);
+        $definition = json_decode(
+            (string) file_get_contents(dirname(__DIR__, 4) . "/view/adminhtml/form/$form.json"),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+        $field = $definition['fieldsets'][$fieldset]['fields'][$name];
+
+        $this->assertSame('nebula.store.view', $field['optionsSource']);
+        $rows = $this->source->{$field['optionsMethod'] ?? 'toOptionArray'}();
+        $this->assertSame([null, '1', '2'], array_column($rows, 'value'));
     }
 }

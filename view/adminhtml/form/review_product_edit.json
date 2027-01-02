@@ -40,7 +40,8 @@
           "type": "multiselect",
           "required": true,
           "position": 20,
-          "optionsSource": "nebula.store.view"
+          "optionsSource": "nebula.store.view",
+          "optionsMethod": "toOptionArrayWithoutAll"
         },
         "nickname": {
           "label": "Nickname",

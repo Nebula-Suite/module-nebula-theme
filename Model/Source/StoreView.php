@@ -91,10 +91,11 @@ class StoreView implements OptionSourceInterface, ArgumentInterface
     }
 
     /**
-     * The same ladder without the "All Store Views" sentinel, for forms whose
-     * record is one concrete store view. Design schedule is the case: core's
-     * own form calls getStoreValuesForForm() with `all` off, and a design
-     * change stored against store 0 would never match a frontend request.
+     * The same ladder without the "All Store Views" sentinel, for records the
+     * storefront looks up by concrete store view: design changes, reviews and
+     * ratings. Core's own forms call getStoreValuesForForm() with `all` off
+     * there, because a record stored against store 0 alone never matches a
+     * frontend request.
      *
      * Selected with `"optionsMethod": "toOptionArrayWithoutAll"` on the field.
      *
