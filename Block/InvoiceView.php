@@ -11,6 +11,7 @@ use Magento\Framework\View\Element\Template;
 use Magento\Framework\View\Element\Template\Context;
 use Magento\Sales\Api\Data\InvoiceInterface;
 use Magento\Sales\Api\InvoiceRepositoryInterface;
+use Magento\Sales\Model\Order\Invoice;
 
 class InvoiceView extends Template
 {
@@ -59,6 +60,117 @@ class InvoiceView extends Template
             'order_id' => $document?->getOrderId(),
             'invoice_id' => $document?->getEntityId(),
         ]);
+    }
+
+    /**
+     * Core's condition for its Capture button. Core's controller also requires Magento_Sales::invoice.
+     *
+     * @return bool
+     */
+    public function canCapture(): bool
+    {
+        $invoice = $this->getInvoice();
+
+        return $invoice instanceof Invoice
+            && $this->authorization->isAllowed('Magento_Sales::capture')
+            && $this->authorization->isAllowed('Magento_Sales::invoice')
+            && $invoice->canCapture()
+            && !$this->isPaymentInReview($invoice);
+    }
+
+    /**
+     * Core's controller answers GET only, so open this URL after a confirm and never as a plain link.
+     *
+     * @return string
+     */
+    public function getCaptureUrl(): string
+    {
+        return $this->getUrl('sales/order_invoice/capture', ['invoice_id' => $this->getInvoice()?->getEntityId()]);
+    }
+
+    /**
+     * Core's condition for its Cancel button. Core's controller also requires Magento_Sales::invoice.
+     *
+     * @return bool
+     */
+    public function canCancel(): bool
+    {
+        $invoice = $this->getInvoice();
+
+        return $invoice instanceof Invoice
+            && $this->authorization->isAllowed('Magento_Sales::cancel')
+            && $this->authorization->isAllowed('Magento_Sales::invoice')
+            && $invoice->canCancel()
+            && !$this->isPaymentInReview($invoice);
+    }
+
+    public function getCancelUrl(): string
+    {
+        return $this->getUrl('sales/order_invoice/cancel', ['invoice_id' => $this->getInvoice()?->getEntityId()]);
+    }
+
+    /**
+     * Core's button checks no right, its controller requires Magento_Sales::invoice.
+     *
+     * @return bool
+     */
+    public function canVoid(): bool
+    {
+        $invoice = $this->getInvoice();
+
+        return $invoice instanceof Invoice
+            && $this->authorization->isAllowed('Magento_Sales::invoice')
+            && $invoice->canVoid();
+    }
+
+    public function getVoidUrl(): string
+    {
+        return $this->getUrl('sales/order_invoice/void', ['invoice_id' => $this->getInvoice()?->getEntityId()]);
+    }
+
+    /**
+     * Core's condition for its Credit Memo button on an invoice.
+     *
+     * @return bool
+     */
+    public function canCreditMemo(): bool
+    {
+        $invoice = $this->getInvoice();
+        $payment = $invoice instanceof Invoice ? $invoice->getOrder()->getPayment() : null;
+        if (
+            !$payment
+            || !$this->authorization->isAllowed('Magento_Sales::creditmemo')
+            || !$invoice->getOrder()->canCreditmemo()
+        ) {
+            return false;
+        }
+
+        return ($payment->canRefundPartialPerInvoice()
+                && $invoice->canRefund()
+                && $payment->getAmountPaid() > $payment->getAmountRefunded())
+            || ($payment->canRefund() && !$invoice->getIsUsedForRefund());
+    }
+
+    /**
+     * The invoice id is what makes the credit memo page offer the online refund.
+     *
+     * @return string
+     */
+    public function getCreditMemoUrl(): string
+    {
+        $invoice = $this->getInvoice();
+
+        return $this->getUrl('sales/order_creditmemo/start', [
+            'order_id' => $invoice?->getOrderId(),
+            'invoice_id' => $invoice?->getEntityId(),
+        ]);
+    }
+
+    private function isPaymentInReview(Invoice $invoice): bool
+    {
+        $order = $invoice->getOrder();
+
+        return $order->canReviewPayment() || $order->canFetchPaymentReviewUpdate();
     }
 
     public function getFormKeyValue(): string

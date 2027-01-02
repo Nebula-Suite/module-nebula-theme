@@ -33,7 +33,46 @@ $comments = $invoice->getCommentsCollection();
                     &middot; <?= $escaper->escapeHtml($block->formatDate($invoice->getCreatedAt(), \IntlDateFormatter::MEDIUM, true)) ?>
                 </p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <?php if ($block->canCapture()) : ?>
+                    <button type="button"
+                            class="nebula-btn nebula-btn-primary"
+                            @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Capture this payment?')) ?>', message: '<?= $escaper->escapeJs((string) __('The payment provider takes the invoice amount from the customer.')) ?>', confirmText: '<?= $escaper->escapeJs((string) __('Capture payment')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Cancel')) ?>' })) { window.location.assign('<?= $escaper->escapeJs($block->getCaptureUrl()) ?>'); } })()">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <?= $escaper->escapeHtml(__('Capture')) ?>
+                    </button>
+                <?php endif; ?>
+                <?php if ($block->canCreditMemo()) : ?>
+                    <a href="<?= $escaper->escapeUrl($block->getCreditMemoUrl()) ?>"
+                       class="nebula-btn nebula-btn-ghost">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                        </svg>
+                        <?= $escaper->escapeHtml(__('Credit Memo')) ?>
+                    </a>
+                <?php endif; ?>
+                <?php if ($block->canVoid()) : ?>
+                    <button type="button"
+                            class="nebula-btn nebula-btn-danger"
+                            @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Void this payment?')) ?>', message: '<?= $escaper->escapeJs((string) __('The payment provider releases the amount that is reserved but not yet taken. This cannot be undone.')) ?>', danger: true, confirmText: '<?= $escaper->escapeJs((string) __('Void payment')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Keep payment')) ?>' })) { window.Nebula.postAction('<?= $escaper->escapeJs($block->getVoidUrl()) ?>'); } })()">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+                        </svg>
+                        <?= $escaper->escapeHtml(__('Void')) ?>
+                    </button>
+                <?php endif; ?>
+                <?php if ($block->canCancel()) : ?>
+                    <button type="button"
+                            class="nebula-btn nebula-btn-danger"
+                            @click="(async () => { if (await window.Nebula.confirm({ title: '<?= $escaper->escapeJs((string) __('Cancel this invoice?')) ?>', message: '<?= $escaper->escapeJs((string) __('The invoice stays in the list as canceled. Its items can be invoiced again. This cannot be undone.')) ?>', danger: true, confirmText: '<?= $escaper->escapeJs((string) __('Cancel invoice')) ?>', cancelText: '<?= $escaper->escapeJs((string) __('Keep invoice')) ?>' })) { window.Nebula.postAction('<?= $escaper->escapeJs($block->getCancelUrl()) ?>'); } })()">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        <?= $escaper->escapeHtml(__('Cancel')) ?>
+                    </button>
+                <?php endif; ?>
                 <?php if ($block->canSendEmail()) : ?>
                     <button type="button"
                             class="nebula-btn nebula-btn--ghost"
