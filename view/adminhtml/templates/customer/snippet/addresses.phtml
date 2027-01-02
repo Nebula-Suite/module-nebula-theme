@@ -217,6 +217,7 @@ $config = json_encode([
                         <div>
                             <label for="nebula-customer-address-country" class="nebula-form-row__label mb-1 block"><?= $escaper->escapeHtml((string)__('Country')) ?> <span class="nebula-req">*</span></label>
                             <select id="nebula-customer-address-country" x-model="formCountryId"
+                                    @change="clearRegion()"
                                     class="nebula-control">
                                 <option value=""><?= $escaper->escapeHtml((string)__('-- Select Country --')) ?></option>
                                 <template x-for="c in countries" :key="c.value">

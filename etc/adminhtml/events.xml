@@ -18,9 +18,13 @@
     <event name="adminhtml_customer_prepare_save">
         <observer name="nebula_theme_validate_customer_note"
                   instance="Nebula\Theme\Observer\Adminhtml\ValidateCustomerNote"/>
+        <observer name="nebula_theme_validate_customer_addresses"
+                  instance="Nebula\Theme\Observer\Adminhtml\ValidateCustomerAddresses"/>
     </event>
     <event name="adminhtml_customer_save_after">
         <observer name="nebula_theme_save_customer_note"
                   instance="Nebula\Theme\Observer\Adminhtml\SaveCustomerNote"/>
+        <observer name="nebula_theme_save_customer_addresses"
+                  instance="Nebula\Theme\Observer\Adminhtml\SaveCustomerAddresses"/>
     </event>
 </config>
