@@ -15,6 +15,7 @@ use Magento\InventoryInStorePickupSalesApi\Model\IsStorePickupOrderInterface;
 use Magento\Paypal\Model\Adminhtml\Express;
 use Magento\Sales\Api\Data\OrderInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
+use Magento\Sales\Helper\Data as SalesData;
 use Magento\Sales\Helper\Reorder as ReorderHelper;
 use Magento\Sales\Model\Config as SalesConfig;
 use Magento\Sales\Model\Order;
@@ -35,6 +36,7 @@ class OrderView extends Template
         private readonly MessageFactory $giftMessageFactory,
         private readonly SalesConfig $salesConfig,
         private readonly Express $paypalExpress,
+        private readonly SalesData $salesData,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -430,6 +432,24 @@ class OrderView extends Template
     public function getReorderUrl(): string
     {
         return $this->getUrl('sales/order_create/reorder', ['order_id' => $this->getOrder()?->getEntityId()]);
+    }
+
+    public function canAddComment(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && $this->authorization->isAllowed('Magento_Sales::comment')
+            && $order->canComment();
+    }
+
+    public function canNotifyCustomer(): bool
+    {
+        $order = $this->getOrder();
+
+        return $order !== null
+            && $this->authorization->isAllowed('Magento_Sales::email')
+            && $this->salesData->canSendOrderCommentEmail($order->getStore()->getId());
     }
 
     public function getCommentUrl(): string

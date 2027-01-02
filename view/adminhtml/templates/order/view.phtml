@@ -12,6 +12,12 @@ if (!$order) {
 $billing = $order->getBillingAddress();
 $shipping = $order->getShippingAddress();
 $statusHistories = $order->getStatusHistoryCollection();
+$commentMessages = [
+    'added' => (string) __('Your comment was added.'),
+    'failed' => (string) __('The comment could not be saved. Reload the page and try again.'),
+    'denied' => (string) __('You do not have permission to add comments.'),
+    'stale' => (string) __('Your comment was saved. Reload the page to see it.'),
+];
 ?>
 
 <div class="nebula-order-view"
@@ -229,16 +235,20 @@ $statusHistories = $order->getStatusHistoryCollection();
     <?php endif; ?>
 
     <!-- Comments / History -->
-    <div class="nebula-panel">
+    <div class="nebula-panel" x-data="nebulaOrderComment">
         <div class="nebula-panel__head">
             <span class="nebula-panel__title"><?= $escaper->escapeHtml(__('Order History & Comments')) ?></span>
         </div>
 
         <!-- Add Comment Form -->
+        <?php if ($block->canAddComment()) : ?>
         <div class="nebula-panel__body nebula-order-view__commentbar">
-            <form action="<?= $escaper->escapeUrl($block->getCommentUrl()) ?>" method="post" id="order-comment-form">
+            <form action="<?= $escaper->escapeUrl($block->getCommentUrl()) ?>" method="post" id="order-comment-form"
+                  data-messages="<?= $escaper->escapeHtmlAttr(json_encode($commentMessages)) ?>"
+                  @submit.prevent="submit($el)" :aria-busy="sending">
                 <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKeyValue()) ?>"/>
                 <input type="hidden" name="order_id" value="<?= $escaper->escapeHtmlAttr((string) $order->getEntityId()) ?>"/>
+                <input type="hidden" name="history[status]" value="<?= $escaper->escapeHtmlAttr((string) $order->getStatus()) ?>"/>
 
                 <div class="flex flex-col sm:flex-row gap-3">
                     <div class="flex-1">
@@ -253,11 +263,13 @@ $statusHistories = $order->getStatusHistoryCollection();
                     </div>
                     <div class="flex flex-col justify-between gap-2">
                         <div class="space-y-2">
+                            <?php if ($block->canNotifyCustomer()) : ?>
                             <label class="nebula-inline-control">
                                 <input type="checkbox" name="history[is_customer_notified]" value="1"
                                        class="nebula-checkbox"/>
                                 <?= $escaper->escapeHtml(__('Notify Customer')) ?>
                             </label>
+                            <?php endif; ?>
                             <label class="nebula-inline-control">
                                 <input type="checkbox" name="history[is_visible_on_front]" value="1"
                                        class="nebula-checkbox"/>
@@ -273,11 +285,14 @@ $statusHistories = $order->getStatusHistoryCollection();
                         </button>
                     </div>
                 </div>
+                <p class="nebula-text-error text-sm mt-2" role="alert" x-text="error"></p>
+                <p class="nebula-text-ok text-sm mt-2" role="status" x-text="done"></p>
             </form>
         </div>
+        <?php endif; ?>
 
         <!-- History Timeline -->
-        <div class="nebula-panel__body">
+        <div class="nebula-panel__body" data-order-history>
             <?php if (count($statusHistories) > 0) : ?>
                 <div class="space-y-0">
                     <?php foreach ($statusHistories as $history) : ?>
@@ -314,3 +329,98 @@ $statusHistories = $order->getStatusHistoryCollection();
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    'use strict';
+
+    var register = function () {
+        /**
+         * Saves a comment in the background, because core answers with a fragment or JSON, never a page.
+         *
+         * @returns {{sending: boolean, error: string, done: string, submit: function(HTMLFormElement): Promise<void>}}
+         */
+        Alpine.data('nebulaOrderComment', function () {
+            return {
+                sending: false,
+                error: '',
+                done: '',
+
+                /**
+                 * @param {HTMLFormElement} form
+                 * @returns {Promise<void>}
+                 */
+                async submit(form) {
+                    if (this.sending) {
+                        return;
+                    }
+
+                    /** @type {{added: string, failed: string, denied: string, stale: string}} */
+                    var messages = JSON.parse(form.dataset.messages);
+                    this.sending = true;
+                    this.error = '';
+                    this.done = '';
+
+                    try {
+                        var response = await fetch(form.action, {
+                            method: 'POST',
+                            body: new FormData(form),
+                            credentials: 'same-origin',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+                        var answer = null;
+                        try {
+                            answer = JSON.parse(await response.text());
+                        } catch (notJson) {
+                            answer = null;
+                        }
+
+                        if (answer && answer.ajaxExpired) {
+                            window.location.assign(answer.ajaxRedirect);
+                            return;
+                        }
+                        if (response.status === 403) {
+                            this.error = messages.denied;
+                        } else if (!response.ok || response.redirected || (answer && answer.error)) {
+                            this.error = (answer && answer.message) || messages.failed;
+                        } else {
+                            form.reset();
+                            this.done = await this.refresh() ? messages.added : messages.stale;
+                        }
+                    } catch (networkError) {
+                        this.error = messages.failed;
+                    } finally {
+                        this.sending = false;
+                    }
+                },
+
+                /**
+                 * Redraws the history from a fresh copy of this page.
+                 *
+                 * @returns {Promise<boolean>}
+                 */
+                async refresh() {
+                    try {
+                        var response = await fetch(window.location.href, { credentials: 'same-origin' });
+                        var page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                        var fresh = page.querySelector('[data-order-history]');
+                        if (!fresh) {
+                            return false;
+                        }
+                        this.$root.querySelector('[data-order-history]').innerHTML = fresh.innerHTML;
+                        return true;
+                    } catch (networkError) {
+                        return false;
+                    }
+                }
+            };
+        });
+    };
+
+    if (window.Alpine) {
+        register();
+    } else {
+        document.addEventListener('alpine:init', register);
+    }
+})();
+</script>
